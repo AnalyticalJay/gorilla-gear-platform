@@ -1,422 +1,497 @@
-import { useState, useEffect } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useAuth } from "@/_core/hooks/useAuth";
-import { useLocation } from "wouter";
-import {
-  User,
-  ShoppingCart,
-  FileText,
-  Truck,
-  CreditCard,
-  Copy,
-  CheckCircle,
-  Clock,
-  AlertCircle,
-  Download,
-  Edit,
-  Eye,
-  LogOut,
-} from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { toast } from "sonner";
-import { CustomerDashboardSkeleton, ProfileSkeleton, QuoteListSkeleton, OrderListSkeleton, PaymentListSkeleton } from "@/components/SkeletonLoader";
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/_core/hooks/useAuth';
+import { trpc } from '@/lib/trpc';
+import { useLocation } from 'wouter';
+import { Menu, X, BarChart3, ShoppingCart, FileText, User, LogOut } from 'lucide-react';
 
 export default function CustomerDashboard() {
-  const { user, logout, loading: authLoading } = useAuth();
-  const [, navigate] = useLocation();
-  const [selectedTab, setSelectedTab] = useState("overview");
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedQuote, setSelectedQuote] = useState<any>(null);
-  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const { isAuthenticated, user, logout } = useAuth();
+  const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
 
-  // Simulate loading state - all hooks at top level
+  // Redirect if not authenticated
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1500);
-    return () => clearTimeout(timer);
+    if (!isAuthenticated) {
+      setLocation('/');
+    }
+  }, [isAuthenticated, setLocation]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+      setIsMobile(window.innerWidth < 768);
+      if (window.innerWidth < 768) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Handle authentication redirect - moved to useEffect
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate("/");
+  const menuItems = [
+    { id: 'overview', label: 'Overview', icon: BarChart3 },
+    { id: 'quotes', label: 'My Quotes', icon: FileText },
+    { id: 'orders', label: 'My Orders', icon: ShoppingCart },
+    { id: 'profile', label: 'Profile', icon: User },
+  ];
+
+  const stats = [
+    { label: 'Active Quotes', value: '12', change: '+3' },
+    { label: 'Total Orders', value: '28', change: '+5' },
+    { label: 'Total Spent', value: 'R45,230', change: '+15%' },
+    { label: 'Pending Approvals', value: '3', change: '-1' },
+  ];
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'overview':
+        return <OverviewSection stats={stats} />;
+      case 'quotes':
+        return <QuotesSection />;
+      case 'orders':
+        return <OrdersSection />;
+      case 'profile':
+        return <ProfileSection user={user} />;
+      default:
+        return <OverviewSection stats={stats} />;
     }
-  }, [user, authLoading, navigate]);
-
-  // Show skeleton while loading
-  if (authLoading || isLoading) {
-    return <CustomerDashboardSkeleton />;
-  }
-
-  // Don't render if not authenticated
-  if (!user) {
-    return null;
-  }
-
-  // Mock customer data
-  const customerData = {
-    profile: {
-      firstName: user.name?.split(" ")[0] || "Customer",
-      lastName: user.name?.split(" ")[1] || "",
-      email: user.email || "",
-      phone: "+27 (0) 21 555 0123",
-      company: "ABC Trading (Pty) Ltd",
-      address: "123 Main Street",
-      city: "Cape Town",
-      province: "Western Cape",
-      postalCode: "8000",
-    },
-    stats: {
-      totalOrders: 12,
-      totalSpent: 125000,
-      pendingQuotes: 2,
-      activeOrders: 1,
-    },
-    quotes: [
-      {
-        id: 1,
-        date: "2026-07-02",
-        status: "approved",
-        items: 5,
-        total: 15000,
-        notes: "Bulk order for monthly stock",
-      },
-      {
-        id: 2,
-        date: "2026-07-01",
-        status: "pending",
-        items: 3,
-        total: 8500,
-        notes: "Urgent restock",
-      },
-    ],
-    orders: [
-      {
-        id: "ORD-001",
-        date: "2026-06-28",
-        status: "shipped",
-        items: 5,
-        total: 15000,
-        courier: "Fastway",
-        trackingNumber: "FW123456789",
-        stages: [
-          { stage: "Order Placed", completed: true, date: "2026-06-28" },
-          { stage: "Approved", completed: true, date: "2026-06-28" },
-          { stage: "Payment Received", completed: true, date: "2026-06-29" },
-          { stage: "Packing", completed: true, date: "2026-06-30" },
-          { stage: "Shipped", completed: true, date: "2026-07-01" },
-          { stage: "In Transit", completed: true, date: "2026-07-02" },
-          { stage: "Delivered", completed: false, date: null },
-        ],
-      },
-    ],
-    payments: [
-      {
-        id: "PAY-001",
-        date: "2026-06-29",
-        amount: 15000,
-        status: "completed",
-        method: "EFT",
-        reference: "REF-123456",
-        bankDetails: {
-          accountName: "Gorilla Gear Nutrition (Pty) Ltd",
-          accountNumber: "1234567890",
-          bankName: "First National Bank",
-          branchCode: "250155",
-          reference: "REF-123456",
-        },
-      },
-    ],
-  };
-
-  const handleCopyBankDetails = () => {
-    const details = `
-Account Name: ${customerData.payments[0]?.bankDetails.accountName}
-Account Number: ${customerData.payments[0]?.bankDetails.accountNumber}
-Bank: ${customerData.payments[0]?.bankDetails.bankName}
-Branch Code: ${customerData.payments[0]?.bankDetails.branchCode}
-Reference: ${customerData.payments[0]?.bankDetails.reference}
-    `;
-    navigator.clipboard.writeText(details);
-    toast.success("Bank details copied to clipboard!");
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Navigation */}
-      <nav className="border-b border-border bg-card sticky top-0 z-40">
-        <div className="container flex items-center justify-between py-4">
-          <h1 className="text-2xl font-bold text-accent">My Dashboard</h1>
-          <Button variant="outline" onClick={() => {
-            logout();
-            navigate("/");
-          }}>
-            <LogOut className="w-4 h-4 mr-2" />
-            Logout
-          </Button>
+    <div style={{ display: 'flex', minHeight: '100vh', background: '#FFFFFF' }}>
+      {/* Sidebar */}
+      <div style={{
+        width: sidebarOpen ? (isMobile ? '100%' : '280px') : '0',
+        background: '#000000',
+        color: '#FFFFFF',
+        padding: sidebarOpen ? '24px' : '0',
+        transition: 'all 0.3s ease',
+        position: isMobile && sidebarOpen ? 'fixed' : 'relative',
+        height: '100vh',
+        overflowY: 'auto',
+        zIndex: 40,
+        display: 'flex',
+        flexDirection: 'column'
+      }}>
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, letterSpacing: '0.5px' }}>
+            CUSTOMER PANEL
+          </h2>
+          {isMobile && (
+            <button
+              onClick={() => setSidebarOpen(false)}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: '#FFFFFF'
+              }}
+            >
+              <X size={24} />
+            </button>
+          )}
         </div>
-      </nav>
+
+        {/* Menu Items */}
+        <div style={{ flex: 1 }}>
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  if (isMobile) setSidebarOpen(false);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  marginBottom: '8px',
+                  background: activeTab === item.id ? '#FFFFFF' : 'transparent',
+                  color: activeTab === item.id ? '#000000' : '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                <Icon size={18} />
+                {sidebarOpen && item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Logout Button */}
+        <button
+          onClick={() => {
+            logout();
+            setLocation('/');
+          }}
+          style={{
+            width: '100%',
+            padding: '12px 16px',
+            background: '#FF4444',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            fontWeight: '600',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px'
+          }}
+        >
+          <LogOut size={18} />
+          {sidebarOpen && 'Logout'}
+        </button>
+      </div>
 
       {/* Main Content */}
-      <div className="container py-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Total Orders</p>
-                <p className="text-3xl font-bold">{customerData.stats.totalOrders}</p>
-              </div>
-              <ShoppingCart className="w-8 h-8 text-accent" />
-            </div>
-          </Card>
-          <Card className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Total Spent</p>
-                <p className="text-3xl font-bold">R{(customerData.stats.totalSpent / 1000).toFixed(0)}k</p>
-              </div>
-              <CreditCard className="w-8 h-8 text-green-600" />
-            </div>
-          </Card>
-          <Card className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Pending Quotes</p>
-                <p className="text-3xl font-bold">{customerData.stats.pendingQuotes}</p>
-              </div>
-              <FileText className="w-8 h-8 text-orange-600" />
-            </div>
-          </Card>
-          <Card className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Active Orders</p>
-                <p className="text-3xl font-bold">{customerData.stats.activeOrders}</p>
-              </div>
-              <Truck className="w-8 h-8 text-blue-600" />
-            </div>
-          </Card>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        {/* Top Bar */}
+        <div style={{
+          background: '#FFFFFF',
+          borderBottom: '1px solid #E0E0E0',
+          padding: '16px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '16px'
+        }}>
+          {isMobile && (
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '8px'
+              }}
+            >
+              <Menu size={24} color="#000000" />
+            </button>
+          )}
+          <h1 style={{ fontSize: '20px', fontWeight: '700', color: '#000000', margin: 0, flex: 1 }}>
+            {menuItems.find(m => m.id === activeTab)?.label || 'Dashboard'}
+          </h1>
+          <span style={{ fontSize: '13px', color: '#999999' }}>
+            {user?.email}
+          </span>
         </div>
 
-        {/* Tabs */}
-        <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="orders">Orders</TabsTrigger>
-            <TabsTrigger value="payments">Payments</TabsTrigger>
-          </TabsList>
+        {/* Content Area */}
+        <div style={{ flex: 1, overflow: 'auto', padding: isMobile ? '16px' : '32px 24px' }}>
+          {renderContent()}
+        </div>
+      </div>
 
-          {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-4">
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Recent Quotes</h3>
-              <div className="space-y-3">
-                {customerData.quotes.map((quote) => (
-                  <div key={quote.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                    <div>
-                      <p className="font-medium">Quote #{quote.id}</p>
-                      <p className="text-xs text-muted-foreground">{quote.date} • {quote.items} items</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`text-sm font-semibold ${quote.status === 'approved' ? 'text-green-600' : 'text-orange-600'}`}>
-                        {quote.status.toUpperCase()}
-                      </span>
-                      <span className="font-semibold">R{quote.total.toLocaleString()}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
+      {/* Mobile Overlay */}
+      {isMobile && sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0,0,0,0.5)',
+            zIndex: 30
+          }}
+        />
+      )}
+    </div>
+  );
+}
 
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">Recent Orders</h3>
-              <div className="space-y-3">
-                {customerData.orders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between border-b pb-3 last:border-0">
-                    <div>
-                      <p className="font-medium">{order.id}</p>
-                      <p className="text-xs text-muted-foreground">{order.date} • {order.items} items</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-semibold text-blue-600">{order.status.toUpperCase()}</span>
-                      <span className="font-semibold">R{order.total.toLocaleString()}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </TabsContent>
+// Overview Section
+function OverviewSection({ stats }: any) {
+  return (
+    <div>
+      <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#000000' }}>
+        Dashboard Overview
+      </h2>
 
-          {/* Profile Tab */}
-          <TabsContent value="profile" className="space-y-4">
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-6">Personal Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <Label className="text-sm text-muted-foreground">First Name</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.firstName}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-muted-foreground">Last Name</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.lastName}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-muted-foreground">Email</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.email}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-muted-foreground">Phone</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.phone}</p>
-                </div>
-                <div className="md:col-span-2">
-                  <Label className="text-sm text-muted-foreground">Company</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.company}</p>
-                </div>
-              </div>
+      {/* Stats Grid */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+        gap: '16px',
+        marginBottom: '32px'
+      }}>
+        {stats.map((stat: any, idx: number) => (
+          <div key={idx} style={{
+            background: '#FFFFFF',
+            border: '1px solid #E0E0E0',
+            borderRadius: '8px',
+            padding: '20px'
+          }}>
+            <p style={{ fontSize: '12px', color: '#999999', margin: '0 0 8px 0' }}>
+              {stat.label}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+              <p style={{ fontSize: '28px', fontWeight: '700', color: '#000000', margin: 0 }}>
+                {stat.value}
+              </p>
+              <span style={{ fontSize: '12px', color: '#28A745', fontWeight: '600' }}>
+                {stat.change}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
 
-              <h3 className="text-lg font-semibold mt-8 mb-6">Delivery Address</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="md:col-span-2">
-                  <Label className="text-sm text-muted-foreground">Address</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.address}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-muted-foreground">City</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.city}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-muted-foreground">Province</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.province}</p>
-                </div>
-                <div className="md:col-span-2">
-                  <Label className="text-sm text-muted-foreground">Postal Code</Label>
-                  <p className="text-base font-medium mt-1">{customerData.profile.postalCode}</p>
-                </div>
-              </div>
+      {/* Recent Activity */}
+      <div style={{
+        background: '#FFFFFF',
+        border: '1px solid #E0E0E0',
+        borderRadius: '8px',
+        padding: '20px'
+      }}>
+        <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#000000', marginBottom: '16px' }}>
+          Recent Activity
+        </h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {[
+            { title: 'Quote Approved', desc: 'Quote #1234 has been approved', time: '2 hours ago' },
+            { title: 'Order Shipped', desc: 'Order #5678 is on the way', time: '1 day ago' },
+            { title: 'Quote Submitted', desc: 'You submitted a new quote', time: '3 days ago' },
+          ].map((activity, idx) => (
+            <div key={idx} style={{
+              padding: '12px',
+              background: '#F5F5F5',
+              borderRadius: '6px',
+              borderLeft: '3px solid #000000'
+            }}>
+              <p style={{ fontSize: '13px', fontWeight: '600', color: '#000000', margin: '0 0 4px 0' }}>
+                {activity.title}
+              </p>
+              <p style={{ fontSize: '12px', color: '#666666', margin: '0 0 4px 0' }}>
+                {activity.desc}
+              </p>
+              <p style={{ fontSize: '11px', color: '#999999', margin: 0 }}>
+                {activity.time}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-              <Button className="mt-8">
-                <Edit className="w-4 h-4 mr-2" />
-                Edit Profile
-              </Button>
-            </Card>
-          </TabsContent>
+// Quotes Section
+function QuotesSection() {
+  const { data: quotes, isLoading } = trpc.quote.getMyQuotes.useQuery();
 
-          {/* Orders Tab */}
-          <TabsContent value="orders" className="space-y-4">
-            {customerData.orders.map((order) => (
-              <Card key={order.id} className="p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-lg font-semibold">{order.id}</h3>
-                    <p className="text-sm text-muted-foreground">{order.date}</p>
-                  </div>
-                  <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
-                    {order.status.toUpperCase()}
-                  </span>
-                </div>
+  return (
+    <div>
+      <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#000000' }}>
+        My Quotes
+      </h2>
 
-                <div className="space-y-4 mb-6">
-                  <h4 className="font-semibold">Order Timeline</h4>
-                  <div className="space-y-3">
-                    {order.stages.map((stage, index) => (
-                      <div key={index} className="flex items-center gap-4">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${stage.completed ? 'bg-green-600 text-white' : 'bg-gray-300 text-gray-600'}`}>
-                          {stage.completed ? <CheckCircle className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium">{stage.stage}</p>
-                          {stage.date && <p className="text-xs text-muted-foreground">{stage.date}</p>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+      {isLoading ? (
+        <div style={{ padding: '40px', textAlign: 'center', color: '#999999' }}>
+          Loading quotes...
+        </div>
+      ) : !quotes || quotes.length === 0 ? (
+        <div style={{
+          padding: '40px',
+          textAlign: 'center',
+          background: '#F5F5F5',
+          borderRadius: '8px',
+          border: '1px solid #E0E0E0'
+        }}>
+          <p style={{ fontSize: '16px', color: '#999999', margin: 0 }}>
+            No quotes yet. Start by creating a new quote.
+          </p>
+        </div>
+      ) : (
+        <div style={{
+          background: '#FFFFFF',
+          border: '1px solid #E0E0E0',
+          borderRadius: '8px',
+          overflow: 'hidden'
+        }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: '#F5F5F5', borderBottom: '1px solid #E0E0E0' }}>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Quote ID</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Items</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Total (R)</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Status</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quotes.map((quote: any, idx: number) => (
+                <tr key={idx} style={{ borderBottom: '1px solid #E0E0E0' }}>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>#{quote.id}</td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>{quote.items?.length || 0}</td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>R{quote.totalAmount?.toFixed(2) || '0.00'}</td>
+                  <td style={{ padding: '12px', fontSize: '13px' }}>
+                    <span style={{
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      background: quote.status === 'pending' ? '#FFF3CD' : quote.status === 'approved' ? '#D4EDDA' : '#F8D7DA',
+                      color: quote.status === 'pending' ? '#856404' : quote.status === 'approved' ? '#155724' : '#721C24'
+                    }}>
+                      {quote.status?.toUpperCase() || 'PENDING'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#999999' }}>
+                    {new Date(quote.createdAt).toLocaleDateString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
-                <div className="border-t pt-4">
-                  <p className="text-sm text-muted-foreground mb-2">Courier: <span className="font-semibold text-foreground">{order.courier}</span></p>
-                  <p className="text-sm text-muted-foreground">Tracking: <span className="font-semibold text-foreground">{order.trackingNumber}</span></p>
-                </div>
-              </Card>
-            ))}
-          </TabsContent>
+// Orders Section
+function OrdersSection() {
+  const { data: orders, isLoading } = trpc.order.getMyOrders.useQuery();
 
-          {/* Payments Tab */}
-          <TabsContent value="payments" className="space-y-4">
-            {customerData.payments.map((payment) => (
-              <Card key={payment.id} className="p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-lg font-semibold">{payment.id}</h3>
-                    <p className="text-sm text-muted-foreground">{payment.date}</p>
-                  </div>
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
-                    {payment.status.toUpperCase()}
-                  </span>
-                </div>
+  return (
+    <div>
+      <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#000000' }}>
+        My Orders
+      </h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Amount</Label>
-                    <p className="text-2xl font-bold mt-1">R{payment.amount.toLocaleString()}</p>
-                  </div>
-                  <div>
-                    <Label className="text-sm text-muted-foreground">Payment Method</Label>
-                    <p className="text-base font-medium mt-1">{payment.method}</p>
-                  </div>
-                  <div className="md:col-span-2">
-                    <Label className="text-sm text-muted-foreground">Reference</Label>
-                    <p className="text-base font-medium mt-1">{payment.reference}</p>
-                  </div>
-                </div>
+      {isLoading ? (
+        <div style={{ padding: '40px', textAlign: 'center', color: '#999999' }}>
+          Loading orders...
+        </div>
+      ) : !orders || orders.length === 0 ? (
+        <div style={{
+          padding: '40px',
+          textAlign: 'center',
+          background: '#F5F5F5',
+          borderRadius: '8px',
+          border: '1px solid #E0E0E0'
+        }}>
+          <p style={{ fontSize: '16px', color: '#999999', margin: 0 }}>
+            No orders yet.
+          </p>
+        </div>
+      ) : (
+        <div style={{
+          background: '#FFFFFF',
+          border: '1px solid #E0E0E0',
+          borderRadius: '8px',
+          overflow: 'hidden'
+        }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: '#F5F5F5', borderBottom: '1px solid #E0E0E0' }}>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Order ID</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Amount (R)</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Status</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((order: any, idx: number) => (
+                <tr key={idx} style={{ borderBottom: '1px solid #E0E0E0' }}>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>#{order.id}</td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>R{order.totalAmount?.toFixed(2) || '0.00'}</td>
+                  <td style={{ padding: '12px', fontSize: '13px' }}>
+                    <span style={{
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      background: '#D4EDDA',
+                      color: '#155724'
+                    }}>
+                      {order.status?.toUpperCase() || 'PENDING'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#999999' }}>
+                    {new Date(order.createdAt).toLocaleDateString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
-                {payment.status === "pending" && (
-                  <Card className="bg-accent/10 border-accent p-6 mb-6">
-                    <h4 className="font-semibold mb-4 flex items-center gap-2">
-                      <AlertCircle className="w-5 h-5 text-accent" />
-                      EFT Banking Details
-                    </h4>
-                    <div className="space-y-3 mb-4">
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Account Name</Label>
-                        <p className="text-sm font-medium">{payment.bankDetails.accountName}</p>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Account Number</Label>
-                        <p className="text-sm font-medium">{payment.bankDetails.accountNumber}</p>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Bank</Label>
-                        <p className="text-sm font-medium">{payment.bankDetails.bankName}</p>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Branch Code</Label>
-                        <p className="text-sm font-medium">{payment.bankDetails.branchCode}</p>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Reference</Label>
-                        <p className="text-sm font-medium">{payment.bankDetails.reference}</p>
-                      </div>
-                    </div>
-                    <Button size="sm" variant="outline" onClick={handleCopyBankDetails}>
-                      <Copy className="w-4 h-4 mr-2" />
-                      Copy Details
-                    </Button>
-                  </Card>
-                )}
+// Profile Section
+function ProfileSection({ user }: any) {
+  return (
+    <div>
+      <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#000000' }}>
+        My Profile
+      </h2>
 
-                <Button variant="outline" className="w-full">
-                  <Download className="w-4 h-4 mr-2" />
-                  Download Invoice
-                </Button>
-              </Card>
-            ))}
-          </TabsContent>
-        </Tabs>
+      <div style={{
+        background: '#FFFFFF',
+        border: '1px solid #E0E0E0',
+        borderRadius: '8px',
+        padding: '24px',
+        maxWidth: '600px'
+      }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+          <div>
+            <p style={{ fontSize: '12px', color: '#999999', margin: '0 0 4px 0' }}>Name</p>
+            <p style={{ fontSize: '14px', color: '#000000', margin: 0, fontWeight: '600' }}>
+              {user?.name || 'N/A'}
+            </p>
+          </div>
+          <div>
+            <p style={{ fontSize: '12px', color: '#999999', margin: '0 0 4px 0' }}>Email</p>
+            <p style={{ fontSize: '14px', color: '#000000', margin: 0, fontWeight: '600' }}>
+              {user?.email || 'N/A'}
+            </p>
+          </div>
+          <div>
+            <p style={{ fontSize: '12px', color: '#999999', margin: '0 0 4px 0' }}>Role</p>
+            <p style={{ fontSize: '14px', color: '#000000', margin: 0, fontWeight: '600' }}>
+              {user?.role?.toUpperCase() || 'N/A'}
+            </p>
+          </div>
+          <div>
+            <p style={{ fontSize: '12px', color: '#999999', margin: '0 0 4px 0' }}>Status</p>
+            <p style={{ fontSize: '14px', color: '#000000', margin: 0, fontWeight: '600' }}>
+              Active
+            </p>
+          </div>
+        </div>
+
+        <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid #E0E0E0' }}>
+          <button style={{
+            padding: '10px 16px',
+            background: '#000000',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: '6px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            fontWeight: '600'
+          }}>
+            Edit Profile
+          </button>
+        </div>
       </div>
     </div>
   );
