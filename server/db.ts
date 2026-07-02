@@ -514,3 +514,30 @@ export async function getProductImages(productId: number) {
 
   return result;
 }
+
+
+export async function updateProduct(productId: number, updates: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const updateData: any = {};
+  if (updates.name) updateData.name = updates.name;
+  if (updates.price) updateData.price = updates.price;
+  if (updates.stockQuantity !== undefined) updateData.stockQuantity = updates.stockQuantity;
+  if (updates.description) updateData.description = updates.description;
+  
+  await db
+    .update(products)
+    .set(updateData)
+    .where(eq(products.id, productId));
+}
+
+export async function deleteProduct(productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .update(products)
+    .set({ isActive: false })
+    .where(eq(products.id, productId));
+}

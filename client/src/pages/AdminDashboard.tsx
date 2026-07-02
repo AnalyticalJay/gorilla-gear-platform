@@ -10,7 +10,12 @@ import {
   TrendingUp,
   LogOut,
   Settings,
+  Plus,
+  Edit2,
+  Trash2,
+  Search,
 } from 'lucide-react';
+import { trpc } from '@/lib/trpc';
 
 export default function AdminDashboard() {
   const { isAuthenticated, user } = useAuth();
@@ -45,7 +50,7 @@ export default function AdminDashboard() {
   const stats = [
     { label: 'Total Members', value: '1,234', change: '+12%' },
     { label: 'Total Orders', value: '5,678', change: '+8%' },
-    { label: 'Revenue', value: '$45,230', change: '+15%' },
+    { label: 'Revenue', value: 'R45,230', change: '+15%' },
     { label: 'Active Ambassadors', value: '89', change: '+5%' },
   ];
 
@@ -572,23 +577,362 @@ function OrdersSection() {
 
 // Products Section Component
 function ProductsSection() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    sku: '',
+    price: '',
+    stockQuantity: '',
+    brandId: '',
+    categoryId: '',
+    description: ''
+  });
+
+  // Fetch products, brands, and categories
+  const { data: products = [], isLoading: productsLoading, refetch: refetchProducts } = trpc.catalogue.getProducts.useQuery({
+    limit: 100
+  });
+  const { data: brands = [] } = trpc.catalogue.getBrands.useQuery();
+  const { data: categories = [] } = trpc.catalogue.getCategories.useQuery();
+
+  // Mutations
+  const updateProductMutation = trpc.product.update.useMutation({
+    onSuccess: () => {
+      refetchProducts();
+      setEditingProduct(null);
+      setFormData({ name: '', sku: '', price: '', stockQuantity: '', brandId: '', categoryId: '', description: '' });
+      alert('Product updated successfully!');
+    },
+    onError: (error) => alert('Error: ' + error.message)
+  });
+
+  const deleteProductMutation = trpc.product.delete.useMutation({
+    onSuccess: () => {
+      refetchProducts();
+      alert('Product deleted successfully!');
+    },
+    onError: (error) => alert('Error: ' + error.message)
+  });
+
+  const handleEdit = (product: any) => {
+    setEditingProduct(product);
+    setFormData({
+      name: product.name,
+      sku: product.sku,
+      price: product.price,
+      stockQuantity: product.stockQuantity,
+      brandId: product.brandId,
+      categoryId: product.categoryId,
+      description: product.description || ''
+    });
+    setShowAddForm(true);
+  };
+
+  const handleSave = () => {
+    if (!formData.name || !formData.sku || !formData.price) {
+      alert('Please fill in all required fields');
+      return;
+    }
+
+    if (editingProduct) {
+      updateProductMutation.mutate({
+        productId: editingProduct.id,
+        name: formData.name,
+        price: parseFloat(formData.price),
+        stockQuantity: parseInt(formData.stockQuantity),
+        description: formData.description
+      });
+    }
+  };
+
+  const handleDelete = (productId: number) => {
+    if (confirm('Are you sure you want to delete this product?')) {
+      deleteProductMutation.mutate({ productId });
+    }
+  };
+
+  const filteredProducts = products.filter((p: any) => {
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                         p.sku.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesBrand = !selectedBrand || p.brandId === selectedBrand;
+    return matchesSearch && matchesBrand;
+  });
+
   return (
     <div>
-      <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#000000' }}>
-        Products Management
-      </h2>
-      <div style={{
-        background: '#F5F5F5',
-        border: '1px solid #E0E0E0',
-        borderRadius: '8px',
-        padding: '40px',
-        textAlign: 'center'
-      }}>
-        <Package size={48} style={{ color: '#CCCCCC', marginBottom: '16px' }} />
-        <p style={{ fontSize: '16px', color: '#999999', margin: 0 }}>
-          Products management coming soon
-        </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <h2 style={{ fontSize: '24px', fontWeight: '700', color: '#000000', margin: 0 }}>
+          Products Management
+        </h2>
+        <button
+          onClick={() => {
+            setShowAddForm(!showAddForm);
+            setEditingProduct(null);
+            setFormData({ name: '', sku: '', price: '', stockQuantity: '', brandId: '', categoryId: '', description: '' });
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '10px 16px',
+            backgroundColor: '#000000',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '12px',
+            fontWeight: '700'
+          }}
+        >
+          <Plus size={16} />
+          {editingProduct ? 'Edit Product' : 'Add Product'}
+        </button>
       </div>
+
+      {/* Add/Edit Form */}
+      {showAddForm && (
+        <div style={{
+          background: '#F5F5F5',
+          border: '1px solid #E0E0E0',
+          borderRadius: '8px',
+          padding: '24px',
+          marginBottom: '24px'
+        }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#000000' }}>
+            {editingProduct ? 'Edit Product' : 'Add New Product'}
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+            <input
+              type="text"
+              placeholder="Product Name *"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              style={{
+                padding: '10px 12px',
+                border: '1px solid #DDD',
+                borderRadius: '4px',
+                fontSize: '13px'
+              }}
+            />
+            <input
+              type="text"
+              placeholder="SKU *"
+              value={formData.sku}
+              onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+              style={{
+                padding: '10px 12px',
+                border: '1px solid #DDD',
+                borderRadius: '4px',
+                fontSize: '13px'
+              }}
+            />
+            <input
+              type="number"
+              placeholder="Price (R) *"
+              value={formData.price}
+              onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+              style={{
+                padding: '10px 12px',
+                border: '1px solid #DDD',
+                borderRadius: '4px',
+                fontSize: '13px'
+              }}
+            />
+            <input
+              type="number"
+              placeholder="Stock Quantity"
+              value={formData.stockQuantity}
+              onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
+              style={{
+                padding: '10px 12px',
+                border: '1px solid #DDD',
+                borderRadius: '4px',
+                fontSize: '13px'
+              }}
+            />
+          </div>
+          <textarea
+            placeholder="Description"
+            value={formData.description}
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '13px',
+              minHeight: '80px',
+              fontFamily: 'inherit'
+            }}
+          />
+          <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
+            <button
+              onClick={handleSave}
+              disabled={updateProductMutation.isPending}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: '#000000',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '700'
+              }}
+            >
+              {updateProductMutation.isPending ? 'Saving...' : 'Save Product'}
+            </button>
+            <button
+              onClick={() => {
+                setShowAddForm(false);
+                setEditingProduct(null);
+                setFormData({ name: '', sku: '', price: '', stockQuantity: '', brandId: '', categoryId: '', description: '' });
+              }}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: '#FFFFFF',
+                color: '#000000',
+                border: '1px solid #DDD',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '700'
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Search and Filter */}
+      <div style={{
+        display: 'flex',
+        gap: '16px',
+        marginBottom: '24px'
+      }}>
+        <div style={{ position: 'relative', flex: 1 }}>
+          <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#999', width: '18px', height: '18px' }} />
+          <input
+            type="text"
+            placeholder="Search products by name or SKU..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '10px 12px 10px 40px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '13px'
+            }}
+          />
+        </div>
+        <select
+          value={selectedBrand || ''}
+          onChange={(e) => setSelectedBrand(e.target.value ? parseInt(e.target.value) : null)}
+          style={{
+            padding: '10px 12px',
+            border: '1px solid #DDD',
+            borderRadius: '4px',
+            fontSize: '13px',
+            backgroundColor: '#FFFFFF'
+          }}
+        >
+          <option value="">All Brands</option>
+          {brands.map((brand: any) => (
+            <option key={brand.id} value={brand.id}>{brand.name}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Products Table */}
+      {productsLoading ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>Loading products...</div>
+      ) : filteredProducts.length === 0 ? (
+        <div style={{
+          background: '#F5F5F5',
+          border: '1px solid #E0E0E0',
+          borderRadius: '8px',
+          padding: '40px',
+          textAlign: 'center'
+        }}>
+          <Package size={48} style={{ color: '#CCCCCC', marginBottom: '16px' }} />
+          <p style={{ fontSize: '16px', color: '#999999', margin: 0 }}>
+            No products found
+          </p>
+        </div>
+      ) : (
+        <div style={{
+          overflowX: 'auto',
+          border: '1px solid #E0E0E0',
+          borderRadius: '8px'
+        }}>
+          <table style={{
+            width: '100%',
+            borderCollapse: 'collapse',
+            fontSize: '13px'
+          }}>
+            <thead>
+              <tr style={{ background: '#F5F5F5', borderBottom: '1px solid #E0E0E0' }}>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', color: '#000000' }}>Name</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', color: '#000000' }}>SKU</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', color: '#000000' }}>Brand</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', color: '#000000' }}>Price</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', color: '#000000' }}>Stock</th>
+                <th style={{ padding: '12px', textAlign: 'center', fontWeight: '700', color: '#000000' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredProducts.map((product: any, idx: number) => (
+                <tr key={product.id} style={{ borderBottom: '1px solid #E0E0E0' }}>
+                  <td style={{ padding: '12px', color: '#000000' }}>{product.name}</td>
+                  <td style={{ padding: '12px', color: '#666666' }}>{product.sku}</td>
+                  <td style={{ padding: '12px', color: '#666666' }}>
+                    {brands.find((b: any) => b.id === product.brandId)?.name || 'Unknown'}
+                  </td>
+                  <td style={{ padding: '12px', color: '#000000', fontWeight: '600' }}>R{parseFloat(product.price).toFixed(2)}</td>
+                  <td style={{ padding: '12px', color: product.stockQuantity > 0 ? '#000000' : '#FF6B6B' }}>
+                    {product.stockQuantity}
+                  </td>
+                  <td style={{ padding: '12px', textAlign: 'center' }}>
+                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                      <button
+                        onClick={() => handleEdit(product)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          color: '#000000',
+                          padding: '4px'
+                        }}
+                        title="Edit"
+                      >
+                        <Edit2 size={16} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(product.id)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          color: '#FF6B6B',
+                          padding: '4px'
+                        }}
+                        title="Delete"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

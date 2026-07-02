@@ -402,6 +402,42 @@ export const appRouter = router({
     getCategories: publicProcedure.query(async () => {
       return await db.getAllCategories();
     }),
+
+  product: router({
+    update: adminProcedure
+      .input(z.object({
+        productId: z.number(),
+        name: z.string().optional(),
+        price: z.number().optional(),
+        stockQuantity: z.number().optional(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const updates: any = {};
+        if (input.name) updates.name = input.name;
+        if (input.price !== undefined) updates.price = input.price.toString();
+        if (input.stockQuantity !== undefined) updates.stockQuantity = input.stockQuantity;
+        if (input.description) updates.description = input.description;
+        
+        await db.updateProduct(input.productId, updates);
+        await notifyOwner({
+          title: "Product Updated",
+          content: `Product #${input.productId} has been updated.`,
+        });
+        return { success: true, message: "Product updated" };
+      }),
+
+    delete: adminProcedure
+      .input(z.object({ productId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteProduct(input.productId);
+        await notifyOwner({
+          title: "Product Deleted",
+          content: `Product #${input.productId} has been deleted.`,
+        });
+        return { success: true, message: "Product deleted" };
+      }),
+  }),
     getBrands: publicProcedure.query(async () => {
       return await db.getAllBrands();
     }),
