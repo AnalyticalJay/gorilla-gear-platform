@@ -483,7 +483,7 @@ export default function Landing() {
               gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : isTablet ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)',
               gap: isMobile ? '12px' : '20px'
             }}>
-              {['ON', 'MUSASHI', 'MK', 'DYMATIZE', 'CELLUCOR'].map((brand, idx) => (
+              {['KEIFEI PHARMACEUTICALS', 'OUROBOROS LABS', 'COOPER PHARMACEUTICALS', 'NOVA LABS', 'HD LABS', 'UPA LABS'].map((brand, idx) => (
                 <div key={idx} style={{
                   height: isMobile ? '60px' : '80px',
                   background: '#FFFFFF',
