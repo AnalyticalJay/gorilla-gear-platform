@@ -23,8 +23,11 @@ function Router() {
       <Route path={"/catalogue"} component={Catalogue} />
       <Route path={"/quote-builder"} component={QuoteBuilder} />
       <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/admin-dashboard"} component={AdminDashboard} />
+      <Route path={"/dashboard"} component={CustomerDashboard} />
       <Route path={"/my-orders"} component={CustomerDashboard} />
       <Route path={"/ambassador"} component={AmbassadorDashboard} />
+      <Route path={"/ambassador-dashboard"} component={AmbassadorDashboard} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
