@@ -31,23 +31,15 @@ export default function Landing() {
     border: '#E0E0E0',
   };
 
-  const navLinks = [
-    { label: 'HOME', href: '#home' },
-    { label: 'PRODUCTS', href: '#products' },
-    { label: 'BRANDS', href: '#brands' },
-    { label: 'AMBASSADOR', href: '#ambassador' },
-    { label: 'WHY US', href: '#why' },
+  const headerLinks = [
+    { label: 'SHOP', href: '/catalogue' },
     { label: 'CONTACT', href: '#contact' },
   ];
 
   const mobileMenuLinks = [
     { label: 'HOME', href: '#home' },
-    { label: 'PRODUCTS', href: '#products' },
-    { label: 'BRANDS', href: '#brands' },
-    { label: 'PRODUCT CATALOGUE', href: '/catalogue' },
+    { label: 'SHOP', href: '/catalogue' },
     { label: 'QUOTE REQUEST', href: '/quote-builder' },
-    { label: 'AMBASSADOR', href: '#ambassador' },
-    { label: 'WHY US', href: '#why' },
     { label: 'CONTACT', href: '#contact' },
   ];
 
@@ -62,7 +54,7 @@ export default function Landing() {
         zIndex: 50,
         background: '#FFFFFF',
         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-        height: isMobile ? '64px' : '72px',
+        height: isMobile ? '64px' : '80px',
         display: 'flex',
         alignItems: 'center'
       }}>
@@ -75,6 +67,15 @@ export default function Landing() {
           maxWidth: '1400px',
           margin: '0 auto'
         }}>
+          {/* Logo - Left Aligned, Larger */}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <img src="/manus-storage/logo_extracted_4b89a541.png" alt="Gorilla Gear Nutrition" style={{
+              height: isMobile ? '48px' : '64px',
+              width: 'auto',
+              objectFit: 'contain'
+            }} />
+          </div>
+
           {/* Mobile Menu Toggle */}
           {isMobile && (
             <button
@@ -85,99 +86,144 @@ export default function Landing() {
                 cursor: 'pointer',
                 padding: '8px',
                 display: 'flex',
-                alignItems: 'center'
+                alignItems: 'center',
+                marginLeft: 'auto'
               }}
             >
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           )}
 
-          {/* Left Nav - Hidden on Mobile */}
+          {/* Right Navigation - Desktop Only */}
           {!isMobile && (
-            <div style={{ display: 'flex', gap: '40px', flex: 1 }}>
-              <a href="#home" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>HOME</a>
-              <a href="#products" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>PRODUCTS</a>
-              <a href="#brands" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>BRANDS</a>
+            <div style={{ display: 'flex', gap: '32px', alignItems: 'center', marginLeft: 'auto' }}>
+              {headerLinks.map((link) => (
+                <a key={link.label} href={link.href} style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>
+                  {link.label}
+                </a>
+              ))}
+              
+              {/* Auth Buttons */}
+              <div style={{ display: 'flex', gap: '8px' }}>
+                {isAuthenticated ? (
+                  <>
+                    {user?.role === 'admin' && user?.role !== undefined && (
+                      <a href="/admin-dashboard" style={{
+                        padding: '8px 16px',
+                        border: '1.5px solid #000000',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        textDecoration: 'none',
+                        color: '#000000',
+                        letterSpacing: '0.5px'
+                      }}>ADMIN</a>
+                    )}
+                    {user?.role === 'ambassador' && user?.role !== undefined && (
+                      <a href="/ambassador-dashboard" style={{
+                        padding: '8px 16px',
+                        border: '1.5px solid #000000',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        textDecoration: 'none',
+                        color: '#000000',
+                        letterSpacing: '0.5px'
+                      }}>AMBASSADOR</a>
+                    )}
+                    {user?.role === 'customer' && user?.role !== undefined && (
+                      <a href="/dashboard" style={{
+                        padding: '8px 16px',
+                        border: '1.5px solid #000000',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        textDecoration: 'none',
+                        color: '#000000',
+                        letterSpacing: '0.5px'
+                      }}>DASHBOARD</a>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <a href={getLoginUrl()} style={{
+                      padding: '8px 16px',
+                      border: '1.5px solid #000000',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      textDecoration: 'none',
+                      color: '#000000',
+                      letterSpacing: '0.5px'
+                    }}>LOGIN</a>
+                  </>
+                )}
+              </div>
             </div>
           )}
 
-          {/* Center Logo */}
-          <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-            <img src="/manus-storage/logo_extracted_4b89a541.png" alt="Gorilla Gear Nutrition" style={{
-              height: isMobile ? '40px' : '48px',
-              width: 'auto',
-              objectFit: 'contain'
-            }} />
-          </div>
-
-          {/* Right Nav - Hidden on Mobile */}
-          {!isMobile && (
-            <div style={{ display: 'flex', gap: '40px', flex: 1, justifyContent: 'flex-end' }}>
-              <a href="#ambassador" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>AMBASSADOR</a>
-              <a href="#why" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>WHY US</a>
-              <a href="#contact" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>CONTACT</a>
+          {/* Mobile Auth Buttons */}
+          {isMobile && (
+            <div style={{ display: 'flex', gap: '4px' }}>
+              {isAuthenticated ? (
+                <>
+                  {user?.role === 'admin' && user?.role !== undefined && (
+                    <a href="/admin-dashboard" style={{
+                      padding: '6px 12px',
+                      border: '1.5px solid #000000',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontWeight: '600',
+                      textDecoration: 'none',
+                      color: '#000000',
+                      letterSpacing: '0.5px'
+                    }}>ADMIN</a>
+                  )}
+                  {user?.role === 'ambassador' && user?.role !== undefined && (
+                    <a href="/ambassador-dashboard" style={{
+                      padding: '6px 12px',
+                      border: '1.5px solid #000000',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontWeight: '600',
+                      textDecoration: 'none',
+                      color: '#000000',
+                      letterSpacing: '0.5px'
+                    }}>AMBASSADOR</a>
+                  )}
+                  {user?.role === 'customer' && user?.role !== undefined && (
+                    <a href="/dashboard" style={{
+                      padding: '6px 12px',
+                      border: '1.5px solid #000000',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontWeight: '600',
+                      textDecoration: 'none',
+                      color: '#000000',
+                      letterSpacing: '0.5px'
+                    }}>DASHBOARD</a>
+                  )}
+                </>
+              ) : (
+                <>
+                  <a href={getLoginUrl()} style={{
+                    padding: '6px 12px',
+                    border: '1.5px solid #000000',
+                    borderRadius: '4px',
+                    fontSize: '11px',
+                    fontWeight: '600',
+                    textDecoration: 'none',
+                    color: '#000000',
+                    letterSpacing: '0.5px'
+                  }}>LOGIN</a>
+                </>
+              )}
             </div>
           )}
-
-          {/* Auth Buttons - Responsive */}
-          <div style={{ display: 'flex', gap: isMobile ? '4px' : '8px', marginLeft: isMobile ? '8px' : '40px' }}>
-            {isAuthenticated ? (
-              <>
-                {user?.role === 'admin' && user?.role !== undefined && (
-                  <a href="/admin-dashboard" style={{
-                    padding: isMobile ? '6px 12px' : '8px 16px',
-                    border: '1.5px solid #000000',
-                    borderRadius: '4px',
-                    fontSize: isMobile ? '11px' : '12px',
-                    fontWeight: '600',
-                    textDecoration: 'none',
-                    color: '#000000',
-                    letterSpacing: '0.5px'
-                  }}>ADMIN</a>
-                )}
-                {user?.role === 'ambassador' && user?.role !== undefined && (
-                  <a href="/ambassador-dashboard" style={{
-                    padding: isMobile ? '6px 12px' : '8px 16px',
-                    border: '1.5px solid #000000',
-                    borderRadius: '4px',
-                    fontSize: isMobile ? '11px' : '12px',
-                    fontWeight: '600',
-                    textDecoration: 'none',
-                    color: '#000000',
-                    letterSpacing: '0.5px'
-                  }}>AMBASSADOR</a>
-                )}
-                {user?.role === 'customer' && user?.role !== undefined && (
-                  <a href="/dashboard" style={{
-                    padding: isMobile ? '6px 12px' : '8px 16px',
-                    border: '1.5px solid #000000',
-                    borderRadius: '4px',
-                    fontSize: isMobile ? '11px' : '12px',
-                    fontWeight: '600',
-                    textDecoration: 'none',
-                    color: '#000000',
-                    letterSpacing: '0.5px'
-                  }}>DASHBOARD</a>
-                )}
-              </>
-            ) : (
-              <>
-                <a href={getLoginUrl()} style={{
-                  padding: isMobile ? '6px 12px' : '8px 16px',
-                  border: '1.5px solid #000000',
-                  borderRadius: '4px',
-                  fontSize: isMobile ? '11px' : '12px',
-                  fontWeight: '600',
-                  textDecoration: 'none',
-                  color: '#000000',
-                  letterSpacing: '0.5px'
-                }}>LOGIN</a>
-              </>
-            )}
-          </div>
         </div>
       </nav>
 
+      {/* MOBILE MENU */}
       {/* MOBILE MENU */}
       {isMobile && mobileMenuOpen && (
         <div style={{
