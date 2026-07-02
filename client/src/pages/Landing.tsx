@@ -521,7 +521,7 @@ export default function Landing() {
               gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : isTablet ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)',
               gap: isMobile ? '12px' : '20px'
             }}>
-              {['PROTEIN', 'PRE-WORKOUT', 'CREATINE', 'ACCESSORIES', 'WEIGHT GAINERS'].map((category, idx) => (
+              {['ORALS', 'INJECTABLES', 'SARMS', 'PEPTIDES', 'OTHER'].map((category, idx) => (
                 <div key={idx} style={{
                   height: isMobile ? '120px' : '150px',
                   background: '#F5F5F5',
