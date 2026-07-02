@@ -1,302 +1,338 @@
-import { useEffect } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
-import { ArrowRight, Lock, Zap, BarChart3, Users, CheckCircle, Shield, Truck, TrendingUp } from "lucide-react";
-import { useLocation } from "wouter";
+import { useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { useAuth } from '@/_core/hooks/useAuth';
+import { getLoginUrl } from '@/const';
+import {
+  Shield,
+  Award,
+  Truck,
+  Headphones,
+  Link2,
+  Gift,
+  TrendingUp,
+  Users,
+  CheckCircle,
+} from 'lucide-react';
 
 export default function Landing() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [, navigate] = useLocation();
 
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/dashboard");
+    if (isAuthenticated && user?.role === 'admin') {
+      navigate('/admin-dashboard');
+    } else if (isAuthenticated && user?.role === 'ambassador') {
+      navigate('/ambassador-dashboard');
+    } else if (isAuthenticated && user?.role === 'customer') {
+      navigate('/dashboard');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
+
+  if (isAuthenticated) {
+    return null;
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-black text-white overflow-hidden">
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-        <div className="container flex items-center justify-between py-4">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="text-2xl font-bold text-accent">🦍</div>
-            <div className="text-2xl font-bold">Gorilla Gear</div>
+            <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center font-bold text-white text-sm">
+              GG
+            </div>
+            <div className="flex flex-col leading-tight">
+              <span className="font-bold text-sm">GORILLA</span>
+              <span className="font-bold text-sm">GEAR</span>
+              <span className="text-red-600 text-xs font-bold">NUTRITION</span>
+            </div>
           </div>
-          <div className="flex gap-4">
-            <Button variant="ghost" asChild>
-              <a href={getLoginUrl()}>Login</a>
-            </Button>
-            <Button className="bg-accent text-accent-foreground hover:bg-accent/90" asChild>
-              <a href="/register">Register</a>
-            </Button>
+
+          <div className="hidden md:flex items-center gap-8">
+            <a href="#" className="text-sm font-semibold hover:text-red-600 transition">HOME</a>
+            <a href="#" className="text-sm font-semibold hover:text-red-600 transition">PRODUCTS</a>
+            <a href="#" className="text-sm font-semibold hover:text-red-600 transition">BRANDS</a>
+            <a href="#" className="text-sm font-semibold hover:text-red-600 transition">AMBASSADOR PROGRAM</a>
+            <a href="#" className="text-sm font-semibold hover:text-red-600 transition">ABOUT US</a>
+            <a href="#" className="text-sm font-semibold hover:text-red-600 transition">CONTACT</a>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <a href={getLoginUrl()} className="px-4 py-2 border border-white/30 rounded text-sm font-semibold hover:border-white transition">
+              LOGIN
+            </a>
+            <a href="/register" className="px-4 py-2 bg-red-600 rounded text-sm font-semibold hover:bg-red-700 transition">
+              APPLY NOW
+            </a>
           </div>
         </div>
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 md:py-40">
-        <div className="absolute inset-0 -z-10 opacity-5">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent via-background to-background" />
-        </div>
-        <div className="container">
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-6 inline-block rounded-full border border-accent/30 bg-accent/10 px-4 py-2">
-              <p className="text-sm font-semibold text-accent">Premium Wholesale Platform</p>
-            </div>
-            <h1 className="mb-6 text-5xl font-bold leading-tight md:text-7xl">
-              Wholesale Made <span className="text-accent">Powerful</span>
+      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          {/* Left Content */}
+          <div className="animate-fadeInUp">
+            <p className="text-red-600 text-sm font-bold mb-4 tracking-wider">
+              PREMIUM SUPPLEMENTS. UNMATCHED PERFORMANCE.
+            </p>
+            <h1 className="text-5xl md:text-6xl font-bold mb-4 leading-tight">
+              FUEL YOUR
+              <br />
+              POTENTIAL.
             </h1>
-            <p className="mb-8 text-xl text-muted-foreground md:text-2xl">
-              Secure, member-only ordering. Premium pricing protection. Streamlined wholesale workflows. Complete control.
-            </p>
-            <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 h-12 px-8 text-base" asChild>
-                <a href="/register">
-                  Get Started <ArrowRight className="ml-2 h-5 w-5" />
-                </a>
-              </Button>
-              <Button size="lg" variant="outline" className="h-12 px-8 text-base">
-                Watch Demo
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="border-t border-border py-20 md:py-32">
-        <div className="container">
-          <div className="mb-16 text-center">
-            <h2 className="mb-4 text-4xl font-bold md:text-5xl">Why Gorilla Gear</h2>
-            <p className="text-lg text-muted-foreground">
-              Built for wholesale professionals who demand security, efficiency, and control.
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-            {/* Feature 1 */}
-            <Card className="border-border bg-card p-8 hover:shadow-lg transition-shadow">
-              <div className="mb-4 inline-block rounded-lg bg-accent/10 p-3">
-                <Lock className="h-6 w-6 text-accent" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Member-Only Access</h3>
-              <p className="text-muted-foreground">
-                Your pricing and product catalogue remain private and protected from public view.
-              </p>
-            </Card>
-
-            {/* Feature 2 */}
-            <Card className="border-border bg-card p-8 hover:shadow-lg transition-shadow">
-              <div className="mb-4 inline-block rounded-lg bg-accent/10 p-3">
-                <Shield className="h-6 w-6 text-accent" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Premium Protection</h3>
-              <p className="text-muted-foreground">
-                Secure EFT payments, encrypted data, and compliance with industry standards.
-              </p>
-            </Card>
-
-            {/* Feature 3 */}
-            <Card className="border-border bg-card p-8 hover:shadow-lg transition-shadow">
-              <div className="mb-4 inline-block rounded-lg bg-accent/10 p-3">
-                <Zap className="h-6 w-6 text-accent" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Streamlined Workflows</h3>
-              <p className="text-muted-foreground">
-                Quote builder, order tracking, and shipment management in one platform.
-              </p>
-            </Card>
-
-            {/* Feature 4 */}
-            <Card className="border-border bg-card p-8 hover:shadow-lg transition-shadow">
-              <div className="mb-4 inline-block rounded-lg bg-accent/10 p-3">
-                <TrendingUp className="h-6 w-6 text-accent" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Growth Tools</h3>
-              <p className="text-muted-foreground">
-                Ambassador program, referral codes, and commission tracking built-in.
-              </p>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="border-t border-border py-20 md:py-32">
-        <div className="container">
-          <div className="mb-16 text-center">
-            <h2 className="mb-4 text-4xl font-bold md:text-5xl">How It Works</h2>
-            <p className="text-lg text-muted-foreground">
-              Get started in minutes. Four simple steps to wholesale success.
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-4">
-            {/* Step 1 */}
-            <div className="relative">
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 text-2xl font-bold text-accent">
-                1
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Register</h3>
-              <p className="text-muted-foreground">
-                Complete your profile and await admin approval. Takes just 5 minutes.
-              </p>
-              {/* Connector line */}
-              <div className="absolute left-8 top-16 hidden h-24 w-1 bg-gradient-to-b from-accent to-transparent md:block" />
-            </div>
-
-            {/* Step 2 */}
-            <div className="relative">
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 text-2xl font-bold text-accent">
-                2
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Browse & Quote</h3>
-              <p className="text-muted-foreground">
-                Explore our product catalogue and build custom quotes with real-time pricing.
-              </p>
-              <div className="absolute left-8 top-16 hidden h-24 w-1 bg-gradient-to-b from-accent to-transparent md:block" />
-            </div>
-
-            {/* Step 3 */}
-            <div className="relative">
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 text-2xl font-bold text-accent">
-                3
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Pay & Ship</h3>
-              <p className="text-muted-foreground">
-                Secure EFT payment. We handle packing and arrange courier delivery.
-              </p>
-              <div className="absolute left-8 top-16 hidden h-24 w-1 bg-gradient-to-b from-accent to-transparent md:block" />
-            </div>
-
-            {/* Step 4 */}
-            <div className="relative">
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/20 text-2xl font-bold text-accent">
-                4
-              </div>
-              <h3 className="mb-2 text-xl font-semibold">Track & Grow</h3>
-              <p className="text-muted-foreground">
-                Live tracking, ambassador rewards, and commission earnings in your dashboard.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="border-t border-border py-20 md:py-32 bg-card/50">
-        <div className="container">
-          <div className="grid gap-12 md:grid-cols-2">
-            <div>
-              <h2 className="mb-8 text-4xl font-bold md:text-5xl">
-                Everything You Need to Succeed
-              </h2>
-              <div className="space-y-4">
-                {[
-                  "Real-time product availability and pricing",
-                  "Instant quote generation and approval tracking",
-                  "Secure EFT payment processing",
-                  "Live shipment tracking with courier integration",
-                  "Ambassador program with 5% commissions",
-                  "Comprehensive order history and reporting",
-                ].map((benefit, idx) => (
-                  <div key={idx} className="flex gap-3">
-                    <CheckCircle className="h-6 w-6 flex-shrink-0 text-accent" />
-                    <span className="text-lg">{benefit}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <Card className="border-border bg-background p-8">
-                <Truck className="mb-4 h-8 w-8 text-accent" />
-                <h3 className="mb-2 text-xl font-semibold">Fast Fulfillment</h3>
-                <p className="text-muted-foreground">
-                  Orders packed and shipped within 24 hours. Track every step of the journey.
-                </p>
-              </Card>
-
-              <Card className="border-border bg-background p-8">
-                <Users className="mb-4 h-8 w-8 text-accent" />
-                <h3 className="mb-2 text-xl font-semibold">Grow Your Network</h3>
-                <p className="text-muted-foreground">
-                  Earn commissions by referring other businesses. Build passive income.
-                </p>
-              </Card>
-
-              <Card className="border-border bg-background p-8">
-                <BarChart3 className="mb-4 h-8 w-8 text-accent" />
-                <h3 className="mb-2 text-xl font-semibold">Detailed Analytics</h3>
-                <p className="text-muted-foreground">
-                  Track orders, commissions, and referrals. Export reports anytime.
-                </p>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="border-t border-border py-20 md:py-32">
-        <div className="container">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="mb-6 text-4xl font-bold md:text-5xl">
-              Ready to Transform Your Wholesale Business?
+            <h2 className="text-4xl md:text-5xl font-bold text-red-600 mb-6">
+              BUILT TO PERFORM.
             </h2>
-            <p className="mb-8 text-xl text-muted-foreground">
-              Join hundreds of wholesale professionals already using Gorilla Gear to streamline their operations and grow their revenue.
+            <p className="text-gray-400 text-lg mb-2">
+              High-quality performance nutrition for dedicated athletes and fitness enthusiasts.
             </p>
-            <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 h-12 px-8 text-base" asChild>
-              <a href="/register">
-                Start Your Free Trial <ArrowRight className="ml-2 h-5 w-5" />
+            <p className="text-gray-400 text-lg mb-8">
+              Exclusive wholesale pricing for approved members.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-4 mb-12">
+              <a href="/register" className="px-6 py-3 bg-red-600 text-white font-bold rounded hover:bg-red-700 transition text-center">
+                APPLY FOR MEMBERSHIP
               </a>
-            </Button>
+              <a href="/catalogue" className="px-6 py-3 border-2 border-white text-white font-bold rounded hover:border-red-600 hover:text-red-600 transition text-center">
+                BROWSE PRODUCTS
+              </a>
+            </div>
+
+            {/* Feature Cards */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex gap-3">
+                <Shield className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                <div>
+                  <p className="font-bold text-sm">EXCLUSIVE WHOLESALE</p>
+                  <p className="text-gray-400 text-xs">For approved members only</p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <Award className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                <div>
+                  <p className="font-bold text-sm">PREMIUM QUALITY</p>
+                  <p className="text-gray-400 text-xs">Trusted global brands</p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <Truck className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                <div>
+                  <p className="font-bold text-sm">FAST & RELIABLE</p>
+                  <p className="text-gray-400 text-xs">Nationwide delivery</p>
+                </div>
+              </div>
+              <div className="flex gap-3">
+                <Shield className="w-6 h-6 text-red-600 flex-shrink-0 mt-1" />
+                <div>
+                  <p className="font-bold text-sm">SECURE & PRIVATE</p>
+                  <p className="text-gray-400 text-xs">Your data is protected</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right - Gorilla Image Placeholder */}
+          <div className="hidden md:flex items-center justify-center relative h-96">
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-50" />
+            <div className="relative z-10 text-center">
+              <div className="text-8xl mb-4 animate-pulse">🦍</div>
+              <div className="text-3xl font-bold">GORILLA</div>
+              <div className="text-3xl font-bold">GEAR</div>
+              <div className="text-red-600 text-2xl font-bold">NUTRITION</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trusted Brands Section */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white/5 border-y border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <h3 className="text-center text-2xl font-bold mb-12 tracking-wider">TRUSTED PREMIUM BRANDS</h3>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 items-center justify-items-center">
+            {['ON', 'BSN', 'DYMATIZE', 'CELLUCOR', 'OPTIMUM'].map((brand, i) => (
+              <div key={i} className="text-gray-600 font-bold text-lg hover:text-white transition">
+                {brand}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Shop Top Categories */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-4">SHOP TOP CATEGORIES</h2>
+            <div className="w-16 h-1 bg-red-600 mx-auto" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+            {[
+              { name: 'PROTEIN', icon: '💪' },
+              { name: 'PRE-WORKOUT', icon: '⚡' },
+              { name: 'CREATINE', icon: '💥' },
+              { name: 'ACCESSORIES', icon: '🎯' },
+              { name: 'WEIGHT GAINERS', icon: '📦' },
+            ].map((cat, i) => (
+              <div key={i} className="bg-white/5 border border-white/10 rounded-lg p-6 hover:border-red-600 transition cursor-pointer group">
+                <div className="text-4xl mb-4">{cat.icon}</div>
+                <p className="font-bold mb-2">{cat.name}</p>
+                <p className="text-red-600 text-sm font-semibold group-hover:text-red-500">View Products →</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="text-center">
+            <a href="/catalogue" className="px-8 py-3 border-2 border-white text-white font-bold rounded hover:border-red-600 hover:text-red-600 transition inline-block">
+              VIEW ALL PRODUCTS
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-black/50 border-y border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-center text-4xl font-bold mb-16">WHY CHOOSE GORILLA GEAR NUTRITION?</h2>
+
+          <div className="grid md:grid-cols-4 gap-8">
+            {[
+              { icon: Shield, title: 'EXCLUSIVE ACCESS', desc: 'Wholesale pricing for approved members only.' },
+              { icon: Award, title: 'PREMIUM QUALITY', desc: '100% authentic products from the world\'s leading brands.' },
+              { icon: Truck, title: 'FAST DELIVERY', desc: 'Reliable nationwide delivery to your doorstep.' },
+              { icon: Headphones, title: 'DEDICATED SUPPORT', desc: 'Our team is here to support your success.' },
+            ].map((item, i) => (
+              <div key={i} className="text-center animate-fadeInUp" style={{ animationDelay: `${i * 100}ms` }}>
+                <div className="flex justify-center mb-4">
+                  <item.icon className="w-12 h-12 text-red-600" />
+                </div>
+                <h3 className="font-bold mb-2">{item.title}</h3>
+                <p className="text-gray-400 text-sm">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Ambassador Program Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+          {/* Left - Image Placeholder */}
+          <div className="flex items-center justify-center">
+            <div className="text-8xl animate-bounce">💪</div>
+          </div>
+
+          {/* Right Content */}
+          <div className="animate-slideInRight">
+            <p className="text-red-600 text-sm font-bold mb-4 tracking-wider">
+              EARN. INSPIRE. GROW.
+            </p>
+            <h2 className="text-4xl font-bold mb-6">JOIN OUR AMBASSADOR PROGRAM</h2>
+            <p className="text-gray-400 mb-8">
+              Partner with Gorilla Gear Nutrition and earn 5% commission on every successful referral. It's our way of rewarding your influence.
+            </p>
+
+            <div className="grid grid-cols-2 gap-6 mb-8">
+              {[
+                { icon: TrendingUp, title: '5%', desc: 'Commission on every sale' },
+                { icon: Link2, title: 'UNIQUE REFERRAL LINK', desc: 'Share your link' },
+                { icon: Gift, title: 'FREE SHIPPING', desc: 'For your referrals' },
+                { icon: Users, title: 'REAL-TIME TRACKING', desc: 'Monitor your earnings' },
+              ].map((item, i) => (
+                <div key={i} className="text-center">
+                  <div className="flex justify-center mb-3">
+                    <item.icon className="w-8 h-8 text-red-600" />
+                  </div>
+                  <p className="font-bold text-sm">{item.title}</p>
+                  <p className="text-gray-400 text-xs">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <a href="/register" className="px-6 py-3 bg-red-600 text-white font-bold rounded hover:bg-red-700 transition text-center">
+                APPLY NOW
+              </a>
+              <a href="#" className="px-6 py-3 text-red-600 font-bold hover:text-red-500 transition text-center">
+                Learn more →
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-card/50 py-12">
-        <div className="container">
-          <div className="grid gap-8 md:grid-cols-4">
-            <div>
-              <div className="mb-4 text-xl font-bold">Gorilla Gear</div>
-              <p className="text-sm text-muted-foreground">
-                Private wholesale performance platform for professional buyers.
-              </p>
+      <footer className="bg-black border-t border-white/10 py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-8 mb-12">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center font-bold text-white text-sm">
+                GG
+              </div>
+              <div className="flex flex-col leading-tight">
+                <span className="font-bold text-xs">GORILLA</span>
+                <span className="text-red-600 text-xs font-bold">NUTRITION</span>
+              </div>
             </div>
-            <div>
-              <h4 className="mb-4 font-semibold">Product</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Features</a></li>
-                <li><a href="#" className="hover:text-foreground">Pricing</a></li>
-                <li><a href="#" className="hover:text-foreground">Security</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="mb-4 font-semibold">Company</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">About</a></li>
-                <li><a href="#" className="hover:text-foreground">Blog</a></li>
-                <li><a href="#" className="hover:text-foreground">Contact</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="mb-4 font-semibold">Legal</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-foreground">Privacy</a></li>
-                <li><a href="#" className="hover:text-foreground">Terms</a></li>
-                <li><a href="#" className="hover:text-foreground">Compliance</a></li>
-              </ul>
+            <p className="text-gray-400 text-sm">Premium performance nutrition for dedicated athletes and fitness enthusiasts.</p>
+            <div className="flex gap-4 mt-4">
+              {['f', 'ig', 'yt', 'tt'].map((icon, i) => (
+                <a key={i} href="#" className="text-gray-400 hover:text-red-600 transition">
+                  {icon}
+                </a>
+              ))}
             </div>
           </div>
-          <div className="mt-8 border-t border-border pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2026 Gorilla Gear Nutrition. All rights reserved.</p>
+
+          {[
+            {
+              title: 'QUICK LINKS',
+              links: ['About Us', 'Products', 'Brands', 'Ambassador Program', 'Contact'],
+            },
+            {
+              title: 'HELP & SUPPORT',
+              links: ['FAQs', 'Shipping & Delivery', 'Returns & Refunds', 'Terms & Conditions', 'Privacy Policy'],
+            },
+            {
+              title: 'ACCOUNT',
+              links: ['Login', 'Apply for Membership', 'Track Order', 'My Quotes'],
+            },
+          ].map((col, i) => (
+            <div key={i}>
+              <h4 className="font-bold mb-4">{col.title}</h4>
+              <ul className="space-y-2">
+                {col.links.map((link, j) => (
+                  <li key={j}>
+                    <a href="#" className="text-gray-400 text-sm hover:text-red-600 transition">
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div>
+            <h4 className="font-bold mb-4">NEWSLETTER</h4>
+            <p className="text-gray-400 text-sm mb-4">Subscribe for updates, new products and special offers.</p>
+            <div className="flex">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                className="flex-1 px-4 py-2 bg-white/10 border border-white/20 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-red-600"
+              />
+              <button className="px-4 py-2 bg-red-600 hover:bg-red-700 transition">
+                →
+              </button>
+            </div>
           </div>
+        </div>
+
+        <div className="border-t border-white/10 pt-8 text-center text-gray-400 text-sm">
+          <p>© 2026 Gorilla Gear Nutrition. All rights reserved.</p>
+          <p className="mt-2">Powered by Strength. Backed by Quality.</p>
         </div>
       </footer>
     </div>
