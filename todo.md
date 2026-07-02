@@ -23,15 +23,20 @@
 - [x] Approval notification emails (via notifyOwner)
 - [x] Member status dashboard (pending state shows after submission)
 
-## Phase 4: Product Catalogue
-- [x] Brand sidebar with filtering
-- [x] Category filters
-- [x] Search functionality
-- [x] Product cards with image gallery
-- [x] Specifications and dosage display
-- [x] Stock status indicators
-- [x] Pagination
-- [x] Lazy-load product images (IntersectionObserver implementation)
+## Phase 4: Product Catalogue (REBUILT)
+- [x] Database schema for products, categories, brands, product images
+- [x] tRPC catalogue router endpoints (getCategories, getBrands, getProducts, getProductById)
+- [x] Product query helpers in server/db.ts
+- [x] Catalogue page UI with sidebar filters
+- [x] Category filter dropdown
+- [x] Brand filter dropdown
+- [x] Search functionality for products
+- [x] Product grid layout with cards
+- [x] Add to Quote button (UI ready, backend ready)
+- [x] Stock status display
+- [ ] Product image uploads and gallery
+- [ ] Seed product data into database
+- [ ] Pagination for large product lists
 
 ## Phase 5: Quote Builder
 - [x] Add products to quote

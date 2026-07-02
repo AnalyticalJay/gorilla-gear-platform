@@ -1,6 +1,6 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, like, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, profiles, InsertProfile, quotes, orders, ambassadors, commissions } from "../drizzle/schema";
+import { InsertUser, users, profiles, InsertProfile, quotes, orders, ambassadors, commissions, products, categories, brands, productImages } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -422,4 +422,95 @@ export async function cancelCommissionOnOrderCancellation(orderId: number) {
       .set({ status: "cancelled" })
       .where(eq(commissions.id, commission.id));
   }
+}
+
+// Product queries
+export async function getAllCategories() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(categories)
+    .where(eq(categories.isActive, true))
+    .orderBy(categories.name);
+
+  return result;
+}
+
+export async function getAllBrands() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(brands)
+    .where(eq(brands.isActive, true))
+    .orderBy(brands.name);
+
+  return result;
+}
+
+export async function getProducts(filters?: {
+  search?: string;
+  categoryId?: number;
+  brandId?: number;
+  limit?: number;
+  offset?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const whereConditions: any[] = [eq(products.isActive, true)];
+
+  if (filters?.categoryId) {
+    whereConditions.push(eq(products.categoryId, filters.categoryId));
+  }
+
+  if (filters?.brandId) {
+    whereConditions.push(eq(products.brandId, filters.brandId));
+  }
+
+  if (filters?.search) {
+    whereConditions.push(like(products.name, `%${filters.search}%`));
+  }
+
+  const limit = filters?.limit || 50;
+  const offset = filters?.offset || 0;
+
+  const result = await db
+    .select()
+    .from(products)
+    .where(and(...whereConditions))
+    .orderBy(desc(products.isFeatured), products.name)
+    .limit(limit)
+    .offset(offset);
+
+  return result;
+}
+
+export async function getProductById(productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(products)
+    .where(and(eq(products.id, productId), eq(products.isActive, true)))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getProductImages(productId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(productImages)
+    .where(eq(productImages.productId, productId))
+    .orderBy(productImages.sortOrder);
+
+  return result;
 }
