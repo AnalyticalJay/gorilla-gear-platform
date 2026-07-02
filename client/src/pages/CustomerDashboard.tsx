@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,16 +23,29 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { CustomerDashboardSkeleton, ProfileSkeleton, QuoteListSkeleton, OrderListSkeleton, PaymentListSkeleton } from "@/components/SkeletonLoader";
 
 export default function CustomerDashboard() {
   const { user, logout } = useAuth();
   const [, navigate] = useLocation();
   const [selectedTab, setSelectedTab] = useState("overview");
+  const [isLoading, setIsLoading] = useState(true);
 
   // Redirect if not authenticated
   if (!user) {
     navigate("/");
     return null;
+  }
+
+  // Simulate loading state
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Show skeleton while loading
+  if (isLoading) {
+    return <CustomerDashboardSkeleton />;
   }
 
   // Mock customer data

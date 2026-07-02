@@ -27,6 +27,7 @@ import {
   ArrowDownLeft,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AdminDashboardSkeleton, TabContentSkeleton } from "@/components/SkeletonLoader";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -45,6 +46,11 @@ export default function AdminDashboard() {
   // Fetch data
   const { data: pendingApprovals, isLoading: loadingApprovals, refetch: refetchApprovals } = trpc.admin.getPendingApprovals.useQuery();
   const { data: pendingQuotes, isLoading: loadingQuotes, refetch: refetchQuotes } = trpc.admin.getPendingQuotes.useQuery();
+
+  // Show skeleton while loading
+  if (loadingApprovals || loadingQuotes) {
+    return <AdminDashboardSkeleton />;
+  }
 
   // Mutations
   const approveMutation = trpc.admin.approveUser.useMutation({
