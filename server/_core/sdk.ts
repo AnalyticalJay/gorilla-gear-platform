@@ -297,7 +297,7 @@ class SDKServer {
         await db.upsertUser({
           openId: userInfo.openId,
           name: userInfo.name || null,
-          email: userInfo.email ?? null,
+          email: userInfo.email ?? "",
           loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
           lastSignedIn: signedInAt,
         });
@@ -314,6 +314,7 @@ class SDKServer {
 
     await db.upsertUser({
       openId: user.openId,
+      email: user.email || "",
       lastSignedIn: signedInAt,
     });
 
@@ -337,13 +338,15 @@ function buildCronUser(
     id: -1,
     openId: userInfo.openId,
     name: userInfo.name || "Manus Scheduled Task",
-    email: null,
-    loginMethod: null,
-    role: "user",
+    email: userInfo.email || "",
+    loginMethod: null as any,
+    role: "admin",
+    status: "approved",
     createdAt: now,
     updatedAt: now,
     lastSignedIn: now,
-    taskUid: userInfo.taskUid ?? undefined,
+    deletedAt: null as any,
+    taskUid: userInfo.taskUid as any,
     isCron: true,
   } as AuthenticatedUser;
 }

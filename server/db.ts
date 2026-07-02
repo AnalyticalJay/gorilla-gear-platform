@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, profiles, InsertProfile, quotes, orders, ambassadors, commissions } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -32,10 +32,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   try {
     const values: InsertUser = {
       openId: user.openId,
+      email: user.email || "",
     };
     const updateSet: Record<string, unknown> = {};
 
-    const textFields = ["name", "email", "loginMethod"] as const;
+    const textFields = ["name", "loginMethod"] as const;
     type TextField = (typeof textFields)[number];
 
     const assignNullable = (field: TextField) => {
@@ -48,6 +49,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
     textFields.forEach(assignNullable);
 
+    if (user.email !== undefined) {
+      values.email = user.email || "";
+      updateSet.email = user.email || "";
+    }
+
     if (user.lastSignedIn !== undefined) {
       values.lastSignedIn = user.lastSignedIn;
       updateSet.lastSignedIn = user.lastSignedIn;
@@ -58,6 +64,14 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     } else if (user.openId === ENV.ownerOpenId) {
       values.role = 'admin';
       updateSet.role = 'admin';
+    }
+
+    if (user.status !== undefined) {
+      values.status = user.status;
+      updateSet.status = user.status;
+    } else if (user.openId === ENV.ownerOpenId) {
+      values.status = 'approved';
+      updateSet.status = 'approved';
     }
 
     if (!values.lastSignedIn) {
@@ -89,4 +103,64 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function createProfile(userId: number, profile: Omit<InsertProfile, 'userId'>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(profiles).values({
+    ...profile,
+    userId,
+  });
+
+  return result;
+}
+
+export async function getProfileByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.select().from(profiles).where(eq(profiles.userId, userId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function updateUserStatus(userId: number, status: "pending" | "approved" | "rejected" | "suspended") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ status }).where(eq(users.id, userId));
+}
+
+export async function updateUserRole(userId: number, role: "visitor" | "customer" | "ambassador" | "admin") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+}
+
+export async function getPendingUsers() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.status, "pending"), eq(users.role, "customer")))
+    .limit(100);
+
+  return result;
+}
+
+export async function getUserWithProfile(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user.length) return null;
+
+  const profile = await getProfileByUserId(userId);
+
+  return {
+    ...user[0],
+    profile,
+  };
+}

@@ -1,30 +1,49 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { getLoginUrl } from "@/const";
-import { Streamdown } from 'streamdown';
 
 /**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
+ * Dashboard placeholder for authenticated users.
+ * This will be replaced with the full customer/admin dashboard in subsequent phases.
  */
 export default function Home() {
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
 
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-accent" />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+    <div className="min-h-screen bg-background text-foreground">
+      <nav className="border-b border-border bg-card">
+        <div className="container flex items-center justify-between py-4">
+          <div className="text-2xl font-bold text-accent">Gorilla Gear</div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground">{user?.email}</span>
+            <Button variant="outline" size="sm" onClick={() => logout()}>
+              Logout
+            </Button>
+          </div>
+        </div>
+      </nav>
+
+      <main className="container py-8">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold">Welcome to Your Dashboard</h1>
+          <p className="mt-2 text-muted-foreground">
+            Role: <span className="font-semibold text-foreground">{user?.role}</span>
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-border bg-card p-8 text-center">
+          <p className="text-lg text-muted-foreground">
+            Dashboard features coming soon. This is where your member profile, quotes, orders, and tracking will appear.
+          </p>
+        </div>
       </main>
     </div>
   );
