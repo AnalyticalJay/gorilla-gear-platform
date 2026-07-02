@@ -240,12 +240,11 @@ export default function Landing() {
               marginTop: '60px'
             }}>
               {[
-                { icon: Shield, title: 'EXCLUSIVE ACCESS', desc: 'For approved members' },
-                { icon: Award, title: 'PREMIUM QUALITY', desc: 'Trusted global brands' },
-                { icon: Truck, title: 'FAST DELIVERY', desc: 'Nationwide shipping' },
-                { icon: Headphones, title: 'DEDICATED SUPPORT', desc: 'Expert assistance' }
+                { icon: '/manus-storage/icon-exclusive-access_2b26e5b5.png', title: 'EXCLUSIVE ACCESS', desc: 'For approved members' },
+                { icon: '/manus-storage/icon-premium-quality_5556386c.png', title: 'PREMIUM QUALITY', desc: 'Trusted global brands' },
+                { icon: '/manus-storage/icon-fast-delivery_e653eca4.png', title: 'FAST DELIVERY', desc: 'Nationwide shipping' },
+                { icon: '/manus-storage/icon-dedicated-support_41a8de40.png', title: 'DEDICATED SUPPORT', desc: 'Expert assistance' }
               ].map((item, idx) => {
-                const Icon = item.icon;
                 return (
                   <div key={idx} style={{
                     background: '#F5F5F5',
@@ -254,7 +253,7 @@ export default function Landing() {
                     padding: '20px',
                     transition: 'all 200ms'
                   }}>
-                    <Icon size={20} style={{ color: '#000000', marginBottom: '12px' }} />
+                    <img src={item.icon} alt={item.title} style={{ height: '40px', width: '40px', marginBottom: '12px', objectFit: 'contain' }} />
                     <p style={{ fontWeight: '700', fontSize: '13px', marginBottom: '6px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</p>
                     <p style={{ fontSize: '13px', color: '#999999' }}>{item.desc}</p>
                   </div>
@@ -395,20 +394,19 @@ export default function Landing() {
               gap: '20px'
             }}>
               {[
-                { step: '01', title: 'APPLY', desc: 'Complete our membership application form' },
-                { step: '02', title: 'VERIFY', desc: 'We verify your business details' },
-                { step: '03', title: 'APPROVE', desc: 'Get instant access to wholesale pricing' },
-                { step: '04', title: 'SHOP', desc: 'Browse and order from our catalogue' }
+                { icon: '/manus-storage/icon-how-it-works-1_5abc1e0d.png', title: 'APPLY', desc: 'Complete our membership application form' },
+                { icon: '/manus-storage/icon-how-it-works-2_10caf63c.png', title: 'VERIFY', desc: 'We verify your business details' },
+                { icon: '/manus-storage/icon-how-it-works-3_242953de.png', title: 'APPROVE', desc: 'Get instant access to wholesale pricing' },
+                { icon: '/manus-storage/icon-how-it-works-4_f4f70bda.png', title: 'SHOP', desc: 'Browse and order from our catalogue' }
               ].map((item, idx) => (
                 <div key={idx} style={{
                   background: '#FFFFFF',
                   border: '1px solid #E0E0E0',
                   borderRadius: '8px',
-                  padding: '28px'
+                  padding: '28px',
+                  textAlign: 'center'
                 }}>
-                  <div style={{ fontSize: '28px', fontWeight: '900', color: '#000000', marginBottom: '12px' }}>
-                    {item.step}
-                  </div>
+                  <img src={item.icon} alt={item.title} style={{ height: '48px', width: '48px', margin: '0 auto 16px', objectFit: 'contain' }} />
                   <h3 style={{ fontWeight: '700', fontSize: '14px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</h3>
                   <p style={{ fontSize: '13px', color: '#999999' }}>{item.desc}</p>
                 </div>
@@ -579,6 +577,7 @@ export default function Landing() {
                   borderRadius: '8px',
                   padding: '24px'
                 }}>
+                  <img src="/manus-storage/icon-testimonial_c01f3218.png" alt="Quote" style={{ height: '24px', width: '24px', marginBottom: '12px', objectFit: 'contain' }} />
                   <div style={{ display: 'flex', gap: '4px', marginBottom: '12px' }}>
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={14} style={{ fill: '#000000', color: '#000000' }} />
