@@ -598,37 +598,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* WHY CHOOSE US */}
-        <section id="why" style={{ padding: isMobile ? '40px 16px' : '80px 24px', background: '#FFFFFF' }}>
-          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: isMobile ? '24px' : '36px', fontWeight: '700', textAlign: 'center', marginBottom: isMobile ? '32px' : '60px', color: '#000000' }}>
-              WHY CHOOSE GORILLA GEAR NUTRITION?
-            </h2>
-            
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-              gap: isMobile ? '16px' : '20px'
-            }}>
-              {[
-                { icon: '/manus-storage/icon-exclusive-access_2b26e5b5.png', title: 'EXCLUSIVE ACCESS', desc: 'Wholesale pricing for approved members only' },
-                { icon: '/manus-storage/icon-premium-quality_5556386c.png', title: 'PREMIUM QUALITY', desc: '100% authentic products from leading brands' },
-                { icon: '/manus-storage/icon-fast-delivery_e653eca4.png', title: 'FAST DELIVERY', desc: 'Reliable nationwide delivery to your doorstep' },
-                { icon: '/manus-storage/icon-dedicated-support_41a8de40.png', title: 'DEDICATED SUPPORT', desc: 'Expert team here to support your success' }
-              ].map((item, idx) => {
-                return (
-                  <div key={idx} style={{ textAlign: 'center' }}>
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
-                      <img src={item.icon} alt={item.title} style={{ height: isMobile ? '36px' : '48px', width: isMobile ? '36px' : '48px', objectFit: 'contain' }} />
-                    </div>
-                    <h3 style={{ fontWeight: '700', fontSize: isMobile ? '13px' : '14px', marginBottom: '8px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</h3>
-                    <p style={{ fontSize: isMobile ? '12px' : '13px', color: '#999999' }}>{item.desc}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+
 
         {/* AMBASSADOR PROGRAM */}
         <section id="ambassador" style={{
