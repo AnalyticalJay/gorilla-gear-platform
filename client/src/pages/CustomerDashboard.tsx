@@ -1,334 +1,650 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
 import {
+  User,
   ShoppingCart,
   FileText,
   Truck,
   CreditCard,
-  ChevronRight,
+  Copy,
   CheckCircle,
   Clock,
   AlertCircle,
+  Download,
+  Edit,
+  Eye,
+  LogOut,
 } from "lucide-react";
-
-// Mock data
-const MOCK_ORDERS = [
-  {
-    id: 1001,
-    quoteId: 101,
-    total: 15000,
-    status: "delivered",
-    createdAt: "2026-06-28",
-    approvedAt: "2026-06-29",
-    paidAt: "2026-06-30",
-    shippedAt: "2026-07-01",
-    deliveredAt: "2026-07-02",
-    items: 5,
-    courier: "Fastway",
-    trackingNumber: "FW123456789",
-  },
-  {
-    id: 1002,
-    quoteId: 102,
-    total: 8500,
-    status: "shipped",
-    createdAt: "2026-06-29",
-    approvedAt: "2026-06-30",
-    paidAt: "2026-07-01",
-    shippedAt: "2026-07-02",
-    items: 3,
-    courier: "DHL",
-    trackingNumber: "DHL987654321",
-  },
-  {
-    id: 1003,
-    quoteId: 103,
-    total: 12000,
-    status: "pending_payment",
-    createdAt: "2026-07-01",
-    approvedAt: "2026-07-01",
-    items: 4,
-    efbankingDetails: {
-      accountHolder: "Gorilla Gear Nutrition",
-      bankName: "Standard Bank",
-      accountNumber: "123456789",
-      branchCode: "051001",
-      reference: "ORD-1003",
-    },
-  },
-];
-
-const STATUS_COLORS = {
-  pending_approval: "bg-yellow-500/20 text-yellow-500",
-  pending_payment: "bg-yellow-500/20 text-yellow-500",
-  processing: "bg-blue-500/20 text-blue-500",
-  packing: "bg-blue-500/20 text-blue-500",
-  shipped: "bg-blue-500/20 text-blue-500",
-  delivered: "bg-green-500/20 text-green-500",
-};
-
-const STATUS_LABELS = {
-  pending_approval: "Pending Approval",
-  pending_payment: "Awaiting Payment",
-  processing: "Processing",
-  packing: "Packing",
-  shipped: "Shipped",
-  delivered: "Delivered",
-};
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 export default function CustomerDashboard() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, logout } = useAuth();
   const [, navigate] = useLocation();
-  const [selectedOrder, setSelectedOrder] = useState<(typeof MOCK_ORDERS)[0] | null>(null);
+  const [selectedTab, setSelectedTab] = useState("overview");
 
-  if (!isAuthenticated) {
+  // Redirect if not authenticated
+  if (!user) {
     navigate("/");
     return null;
   }
 
-  const getStatusIcon = (status: string) => {
+  // Mock customer data
+  const customerData = {
+    profile: {
+      firstName: user.name?.split(" ")[0] || "Customer",
+      lastName: user.name?.split(" ")[1] || "",
+      email: user.email || "",
+      phone: "+27 (0) 21 555 0123",
+      company: "ABC Trading (Pty) Ltd",
+      address: "123 Main Street",
+      city: "Cape Town",
+      province: "Western Cape",
+      postalCode: "8000",
+    },
+    stats: {
+      totalOrders: 12,
+      totalSpent: 125000,
+      pendingQuotes: 2,
+      activeOrders: 1,
+    },
+    quotes: [
+      {
+        id: 1,
+        date: "2026-07-02",
+        status: "approved",
+        items: 5,
+        total: 15000,
+        notes: "Bulk order for monthly stock",
+      },
+      {
+        id: 2,
+        date: "2026-07-01",
+        status: "pending",
+        items: 3,
+        total: 8500,
+        notes: "Urgent restock needed",
+      },
+      {
+        id: 3,
+        date: "2026-06-28",
+        status: "approved",
+        items: 8,
+        total: 22000,
+        notes: "Regular monthly order",
+      },
+    ],
+    orders: [
+      {
+        id: "ORD-001",
+        date: "2026-07-02",
+        status: "shipped",
+        total: 15000,
+        items: 5,
+        tracking: "TRK123456789",
+        courier: "Fastway",
+        estimatedDelivery: "2026-07-05",
+      },
+      {
+        id: "ORD-002",
+        date: "2026-06-28",
+        status: "delivered",
+        total: 22000,
+        items: 8,
+        tracking: "TRK987654321",
+        courier: "Fastway",
+        deliveryDate: "2026-07-01",
+      },
+      {
+        id: "ORD-003",
+        date: "2026-06-20",
+        status: "delivered",
+        total: 18500,
+        items: 6,
+        tracking: "TRK456789123",
+        courier: "Fastway",
+        deliveryDate: "2026-06-24",
+      },
+    ],
+    payments: [
+      {
+        id: "PAY-001",
+        orderId: "ORD-001",
+        amount: 15000,
+        status: "pending",
+        bankDetails: {
+          accountName: "Gorilla Gear Nutrition",
+          accountNumber: "1234567890",
+          bankName: "Standard Bank",
+          branchCode: "051001",
+          reference: "ORD-001",
+        },
+      },
+      {
+        id: "PAY-002",
+        orderId: "ORD-002",
+        amount: 22000,
+        status: "paid",
+        paidDate: "2026-06-29",
+      },
+    ],
+  };
+
+  const getStatusColor = (status: string) => {
     switch (status) {
+      case "approved":
+      case "paid":
       case "delivered":
-        return <CheckCircle className="h-5 w-5 text-green-500" />;
+        return "text-green-500";
+      case "pending":
+      case "awaiting_payment":
+        return "text-yellow-500";
+      case "rejected":
+      case "cancelled":
+        return "text-red-500";
       case "shipped":
-        return <Truck className="h-5 w-5 text-blue-500" />;
-      case "pending_payment":
-        return <AlertCircle className="h-5 w-5 text-yellow-500" />;
+      case "packing":
+        return "text-blue-500";
       default:
-        return <Clock className="h-5 w-5 text-gray-500" />;
+        return "text-muted-foreground";
     }
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "approved":
+      case "paid":
+      case "delivered":
+        return <CheckCircle className="h-4 w-4" />;
+      case "pending":
+      case "awaiting_payment":
+        return <Clock className="h-4 w-4" />;
+      case "rejected":
+      case "cancelled":
+        return <AlertCircle className="h-4 w-4" />;
+      default:
+        return <Clock className="h-4 w-4" />;
+    }
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success("Copied to clipboard!");
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Navigation */}
-      <nav className="border-b border-border bg-card">
-        <div className="container flex items-center justify-between py-4">
-          <div className="text-2xl font-bold text-accent">Gorilla Gear</div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground">{user?.email}</span>
-            <Button variant="outline" size="sm" onClick={() => navigate("/catalogue")}>
-              Continue Shopping
-            </Button>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="border-b border-border bg-card">
+        <div className="container py-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-4xl font-bold">My Dashboard</h1>
+              <p className="text-muted-foreground mt-2">Manage your profile, quotes, orders, and payments</p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground">Welcome back,</p>
+              <p className="font-semibold">{user.name}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={() => logout()}
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
-      </nav>
+      </div>
 
-      <main className="container py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold">My Orders</h1>
-          <p className="mt-2 text-muted-foreground">
-            Track your wholesale orders and manage payments
-          </p>
-        </div>
-
-        <Tabs defaultValue="orders" className="space-y-6">
-          <TabsList className="bg-card">
-            <TabsTrigger value="orders">
-              <ShoppingCart className="mr-2 h-4 w-4" />
-              Orders
-            </TabsTrigger>
-            <TabsTrigger value="quotes">
-              <FileText className="mr-2 h-4 w-4" />
-              Quotes
-            </TabsTrigger>
-            <TabsTrigger value="tracking">
-              <Truck className="mr-2 h-4 w-4" />
-              Tracking
-            </TabsTrigger>
+      {/* Content */}
+      <div className="container py-8">
+        <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-5 mb-8">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+            <TabsTrigger value="quotes">Quotes ({customerData.stats.pendingQuotes})</TabsTrigger>
+            <TabsTrigger value="orders">Orders ({customerData.stats.activeOrders})</TabsTrigger>
+            <TabsTrigger value="payments">Payments</TabsTrigger>
           </TabsList>
 
-          {/* Orders Tab */}
-          <TabsContent value="orders">
-            <div className="space-y-4">
-              {MOCK_ORDERS.map(order => (
-                <Card
-                  key={order.id}
-                  className="border-border bg-card p-6 cursor-pointer hover:shadow-lg transition-shadow"
-                  onClick={() => setSelectedOrder(order)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-bold">Order #{order.id}</h3>
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            STATUS_COLORS[order.status as keyof typeof STATUS_COLORS] ||
-                            "bg-gray-500/20 text-gray-500"
-                          }`}
-                        >
-                          {STATUS_LABELS[order.status as keyof typeof STATUS_LABELS]}
-                        </span>
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-8">
+            {/* KPI Cards */}
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Card className="border-border bg-card p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Orders</p>
+                    <p className="text-3xl font-bold mt-2">{customerData.stats.totalOrders}</p>
+                  </div>
+                  <ShoppingCart className="h-8 w-8 text-accent opacity-50" />
+                </div>
+              </Card>
+
+              <Card className="border-border bg-card p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Spent</p>
+                    <p className="text-3xl font-bold mt-2">R{(customerData.stats.totalSpent / 1000).toFixed(0)}k</p>
+                  </div>
+                  <CreditCard className="h-8 w-8 text-accent opacity-50" />
+                </div>
+              </Card>
+
+              <Card className="border-border bg-card p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Pending Quotes</p>
+                    <p className="text-3xl font-bold mt-2 text-yellow-500">{customerData.stats.pendingQuotes}</p>
+                  </div>
+                  <FileText className="h-8 w-8 text-yellow-500 opacity-50" />
+                </div>
+              </Card>
+
+              <Card className="border-border bg-card p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Active Orders</p>
+                    <p className="text-3xl font-bold mt-2 text-blue-500">{customerData.stats.activeOrders}</p>
+                  </div>
+                  <Truck className="h-8 w-8 text-blue-500 opacity-50" />
+                </div>
+              </Card>
+            </div>
+
+            {/* Recent Activity */}
+            <div className="grid gap-8 md:grid-cols-2">
+              {/* Recent Quotes */}
+              <Card className="border-border bg-card p-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-accent" />
+                  Recent Quotes
+                </h3>
+                <div className="space-y-3">
+                  {customerData.quotes.slice(0, 3).map(quote => (
+                    <div key={quote.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition">
+                      <div>
+                        <p className="font-medium">Quote #{quote.id}</p>
+                        <p className="text-sm text-muted-foreground">{quote.date}</p>
                       </div>
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        {order.items} items • R{order.total.toLocaleString()}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Ordered: {order.createdAt}
-                      </p>
+                      <div className="text-right">
+                        <p className="font-semibold">R{quote.total.toFixed(2)}</p>
+                        <p className={`text-xs ${getStatusColor(quote.status)}`}>
+                          {quote.status === "approved" ? "Approved" : "Pending"}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      {getStatusIcon(order.status)}
-                      <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                  ))}
+                </div>
+              </Card>
+
+              {/* Recent Orders */}
+              <Card className="border-border bg-card p-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <ShoppingCart className="h-5 w-5 text-accent" />
+                  Recent Orders
+                </h3>
+                <div className="space-y-3">
+                  {customerData.orders.slice(0, 3).map(order => (
+                    <div key={order.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition">
+                      <div>
+                        <p className="font-medium">{order.id}</p>
+                        <p className="text-sm text-muted-foreground">{order.date}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">R{order.total.toFixed(2)}</p>
+                        <p className={`text-xs ${getStatusColor(order.status)} flex items-center gap-1 justify-end`}>
+                          {getStatusIcon(order.status)}
+                          {order.status === "shipped" ? "Shipped" : order.status === "delivered" ? "Delivered" : "Packing"}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Profile Tab */}
+          <TabsContent value="profile" className="space-y-6">
+            <h2 className="text-2xl font-bold">My Profile</h2>
+
+            <Card className="border-border bg-card p-8">
+              <div className="grid gap-8 md:grid-cols-2">
+                <div>
+                  <h3 className="text-lg font-semibold mb-4">Personal Information</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">First Name</Label>
+                      <p className="font-medium mt-1">{customerData.profile.firstName}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Last Name</Label>
+                      <p className="font-medium mt-1">{customerData.profile.lastName}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Email</Label>
+                      <p className="font-medium mt-1">{customerData.profile.email}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Phone</Label>
+                      <p className="font-medium mt-1">{customerData.profile.phone}</p>
                     </div>
                   </div>
+                </div>
 
-                  {/* EFT Banking Details (only for pending payment) */}
-                  {order.status === "pending_payment" && order.efbankingDetails && (
-                    <div className="mt-4 rounded-lg border border-accent/20 bg-accent/5 p-4">
-                      <p className="mb-3 text-sm font-semibold text-accent">
-                        EFT Payment Details
-                      </p>
-                      <div className="grid gap-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Account Holder:</span>
-                          <span>{order.efbankingDetails.accountHolder}</span>
+                <div>
+                  <h3 className="text-lg font-semibold mb-4">Business Information</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Company</Label>
+                      <p className="font-medium mt-1">{customerData.profile.company}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Address</Label>
+                      <p className="font-medium mt-1">{customerData.profile.address}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">City / Province</Label>
+                      <p className="font-medium mt-1">{customerData.profile.city}, {customerData.profile.province}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Postal Code</Label>
+                      <p className="font-medium mt-1">{customerData.profile.postalCode}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Quotes Tab */}
+          <TabsContent value="quotes" className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-bold">My Quotes</h2>
+              <Button className="bg-accent text-accent-foreground hover:bg-accent/90">
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                Create New Quote
+              </Button>
+            </div>
+
+            <div className="space-y-4">
+              {customerData.quotes.map(quote => (
+                <Card key={quote.id} className="border-border bg-card p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold">Quote #{quote.id}</h3>
+                      <p className="text-sm text-muted-foreground">{quote.date}</p>
+                      <div className="mt-4 grid gap-4 md:grid-cols-3">
+                        <div>
+                          <p className="text-xs text-muted-foreground">Items</p>
+                          <p className="font-medium">{quote.items} products</p>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Bank:</span>
-                          <span>{order.efbankingDetails.bankName}</span>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Total Amount</p>
+                          <p className="font-medium text-accent">R{quote.total.toFixed(2)}</p>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Account Number:</span>
-                          <span className="font-mono">{order.efbankingDetails.accountNumber}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Branch Code:</span>
-                          <span className="font-mono">{order.efbankingDetails.branchCode}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Reference:</span>
-                          <span className="font-mono font-bold">{order.efbankingDetails.reference}</span>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Status</p>
+                          <p className={`font-medium ${getStatusColor(quote.status)}`}>
+                            {quote.status === "approved" ? "Approved" : "Pending"}
+                          </p>
                         </div>
                       </div>
-                      <Button className="mt-4 w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                        <CreditCard className="mr-2 h-4 w-4" />
-                        Confirm Payment Sent
-                      </Button>
+                      {quote.notes && (
+                        <div className="mt-4 p-3 rounded-lg bg-muted/50">
+                          <p className="text-xs text-muted-foreground mb-1">Notes</p>
+                          <p className="text-sm">{quote.notes}</p>
+                        </div>
+                      )}
                     </div>
-                  )}
+                    <div className="flex gap-2 ml-4">
+                      <Button size="sm" variant="outline">
+                        <Eye className="h-4 w-4 mr-2" />
+                        View
+                      </Button>
+                      {quote.status === "approved" && (
+                        <Button size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">
+                          <CreditCard className="h-4 w-4 mr-2" />
+                          Pay Now
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 </Card>
               ))}
             </div>
           </TabsContent>
 
-          {/* Quotes Tab */}
-          <TabsContent value="quotes">
-            <Card className="border-border bg-card p-6">
-              <p className="text-muted-foreground">
-                Your submitted quotes will appear here. Create a new quote to get started.
-              </p>
-              <Button
-                className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90"
-                onClick={() => navigate("/catalogue")}
-              >
-                Build New Quote
-              </Button>
-            </Card>
+          {/* Orders Tab */}
+          <TabsContent value="orders" className="space-y-6">
+            <h2 className="text-2xl font-bold">My Orders</h2>
+
+            <div className="space-y-4">
+              {customerData.orders.map(order => (
+                <Card key={order.id} className="border-border bg-card p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-semibold">{order.id}</h3>
+                      <p className="text-sm text-muted-foreground">{order.date}</p>
+                    </div>
+                    <div className={`text-sm font-semibold ${getStatusColor(order.status)}`}>
+                      {order.status === "shipped" ? "🚚 Shipped" : order.status === "delivered" ? "✓ Delivered" : "📦 Packing"}
+                    </div>
+                  </div>
+
+                  {/* Order Details */}
+                  <div className="grid gap-4 md:grid-cols-4 mb-4">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Items</p>
+                      <p className="font-medium">{order.items} products</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Total</p>
+                      <p className="font-medium text-accent">R{order.total.toFixed(2)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Courier</p>
+                      <p className="font-medium">{order.courier}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Tracking</p>
+                      <p className="font-medium">{order.tracking}</p>
+                    </div>
+                  </div>
+
+                  {/* Tracking */}
+                  {order.status !== "delivered" && (
+                    <div className="mb-4 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                      <p className="text-sm font-semibold text-blue-500 mb-2">Estimated Delivery</p>
+                      <p className="text-sm">{order.estimatedDelivery}</p>
+                    </div>
+                  )}
+
+                  {order.status === "delivered" && (
+                    <div className="mb-4 p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                      <p className="text-sm font-semibold text-green-500 mb-2">Delivered</p>
+                      <p className="text-sm">{order.deliveryDate}</p>
+                    </div>
+                  )}
+
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline">
+                        <Truck className="h-4 w-4 mr-2" />
+                        Track Order
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Track Order {order.id}</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold">Order Placed</p>
+                            <p className="text-xs text-muted-foreground">{order.date}</p>
+                          </div>
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold">Payment Received</p>
+                            <p className="text-xs text-muted-foreground">2026-06-29</p>
+                          </div>
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold">Packing</p>
+                            <p className="text-xs text-muted-foreground">2026-06-30</p>
+                          </div>
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold">Shipped</p>
+                            <p className="text-xs text-muted-foreground">{order.date}</p>
+                          </div>
+                          {order.status === "shipped" ? (
+                            <Clock className="h-5 w-5 text-yellow-500" />
+                          ) : (
+                            <CheckCircle className="h-5 w-5 text-green-500" />
+                          )}
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold">Delivered</p>
+                            <p className="text-xs text-muted-foreground">{order.status === "delivered" ? order.deliveryDate : "In transit"}</p>
+                          </div>
+                          {order.status === "delivered" ? (
+                            <CheckCircle className="h-5 w-5 text-green-500" />
+                          ) : (
+                            <Clock className="h-5 w-5 text-gray-400" />
+                          )}
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </Card>
+              ))}
+            </div>
           </TabsContent>
 
-          {/* Tracking Tab */}
-          <TabsContent value="tracking">
-            {selectedOrder && (selectedOrder.status === "shipped" || selectedOrder.status === "delivered") ? (
-              <Card className="border-border bg-card p-6">
-                <h2 className="mb-6 text-xl font-bold">Order #{selectedOrder.id} Tracking</h2>
+          {/* Payments Tab */}
+          <TabsContent value="payments" className="space-y-6">
+            <h2 className="text-2xl font-bold">Payment Information</h2>
 
-                {/* Tracking Timeline */}
-                <div className="space-y-6">
-                  {/* Order Placed */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <CheckCircle className="h-6 w-6 text-green-500" />
-                      <div className="mt-2 h-12 w-0.5 bg-green-500"></div>
-                    </div>
+            <div className="space-y-4">
+              {customerData.payments.map(payment => (
+                <Card key={payment.id} className="border-border bg-card p-6">
+                  <div className="flex items-start justify-between mb-4">
                     <div>
-                      <p className="font-semibold">Order Placed</p>
-                      <p className="text-sm text-muted-foreground">{selectedOrder.createdAt}</p>
+                      <h3 className="text-lg font-semibold">{payment.id}</h3>
+                      <p className="text-sm text-muted-foreground">Order: {payment.orderId}</p>
+                    </div>
+                    <div className={`text-sm font-semibold ${payment.status === "paid" ? "text-green-500" : "text-yellow-500"}`}>
+                      {payment.status === "paid" ? "✓ Paid" : "⏳ Pending"}
                     </div>
                   </div>
 
-                  {/* Approved */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <CheckCircle className="h-6 w-6 text-green-500" />
-                      <div className="mt-2 h-12 w-0.5 bg-green-500"></div>
-                    </div>
-                    <div>
-                      <p className="font-semibold">Quote Approved</p>
-                      <p className="text-sm text-muted-foreground">{selectedOrder.approvedAt}</p>
-                    </div>
+                  <div className="mb-4">
+                    <p className="text-xs text-muted-foreground">Amount</p>
+                    <p className="text-2xl font-bold text-accent">R{payment.amount.toFixed(2)}</p>
                   </div>
 
-                  {/* Payment Received */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <CheckCircle className="h-6 w-6 text-green-500" />
-                      <div className="mt-2 h-12 w-0.5 bg-green-500"></div>
-                    </div>
-                    <div>
-                      <p className="font-semibold">Payment Received</p>
-                      <p className="text-sm text-muted-foreground">{selectedOrder.paidAt}</p>
-                    </div>
-                  </div>
-
-                  {/* Packing */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <CheckCircle className="h-6 w-6 text-green-500" />
-                      <div className="mt-2 h-12 w-0.5 bg-green-500"></div>
-                    </div>
-                    <div>
-                      <p className="font-semibold">Packing</p>
-                      <p className="text-sm text-muted-foreground">In progress</p>
-                    </div>
-                  </div>
-
-                  {/* Shipped */}
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center">
-                      <CheckCircle className="h-6 w-6 text-green-500" />
-                      <div className="mt-2 h-12 w-0.5 bg-green-500"></div>
-                    </div>
-                    <div>
-                      <p className="font-semibold">Shipped</p>
-                      <p className="text-sm text-muted-foreground">{selectedOrder.shippedAt}</p>
-                      <div className="mt-2 rounded-lg bg-background p-3">
-                        <p className="text-xs text-muted-foreground">Courier</p>
-                        <p className="font-semibold">{selectedOrder.courier}</p>
-                        <p className="text-xs text-muted-foreground">Tracking Number</p>
-                        <p className="font-mono font-semibold">{selectedOrder.trackingNumber}</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Delivered */}
-                  {selectedOrder.status === "delivered" && (
-                    <div className="flex gap-4">
-                      <div className="flex flex-col items-center">
-                        <CheckCircle className="h-6 w-6 text-green-500" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">Delivered</p>
-                        <p className="text-sm text-muted-foreground">{selectedOrder.deliveredAt}</p>
+                  {payment.status === "pending" && payment.bankDetails && (
+                    <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20 mb-4">
+                      <p className="text-sm font-semibold text-yellow-600 mb-3">EFT Banking Details</p>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-xs text-muted-foreground">Account Name</p>
+                            <p className="font-medium">{payment.bankDetails.accountName}</p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyToClipboard(payment.bankDetails.accountName)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-xs text-muted-foreground">Account Number</p>
+                            <p className="font-medium">{payment.bankDetails.accountNumber}</p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyToClipboard(payment.bankDetails.accountNumber)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-xs text-muted-foreground">Bank Name</p>
+                            <p className="font-medium">{payment.bankDetails.bankName}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-xs text-muted-foreground">Branch Code</p>
+                            <p className="font-medium">{payment.bankDetails.branchCode}</p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyToClipboard(payment.bankDetails.branchCode)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-xs text-muted-foreground">Reference</p>
+                            <p className="font-medium">{payment.bankDetails.reference}</p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyToClipboard(payment.bankDetails.reference)}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   )}
-                </div>
-              </Card>
-            ) : (
-              <Card className="border-border bg-card p-6">
-                <p className="text-muted-foreground">
-                  Select an order to view tracking information.
-                </p>
-              </Card>
-            )}
+
+                  {payment.status === "paid" && payment.paidDate && (
+                    <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20 mb-4">
+                      <p className="text-sm font-semibold text-green-600">Payment Confirmed</p>
+                      <p className="text-xs text-muted-foreground mt-1">Paid on {payment.paidDate}</p>
+                    </div>
+                  )}
+
+                  <Button variant="outline" size="sm">
+                    <Download className="h-4 w-4 mr-2" />
+                    Download Invoice
+                  </Button>
+                </Card>
+              ))}
+            </div>
           </TabsContent>
         </Tabs>
-      </main>
+      </div>
     </div>
   );
 }
