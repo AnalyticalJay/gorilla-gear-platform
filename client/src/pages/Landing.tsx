@@ -38,14 +38,7 @@ export default function Landing() {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center font-bold text-white text-sm">
-              GG
-            </div>
-            <div className="flex flex-col leading-tight">
-              <span className="font-bold text-sm">GORILLA</span>
-              <span className="font-bold text-sm">GEAR</span>
-              <span className="text-red-600 text-xs font-bold">NUTRITION</span>
-            </div>
+            <img src="/manus-storage/logo-1_2e613ecc.png" alt="Gorilla Gear Nutrition" className="h-12 w-auto" />
           </div>
 
           <div className="hidden md:flex items-center gap-8">
@@ -264,14 +257,8 @@ export default function Landing() {
       <footer className="bg-black border-t border-white/10 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-8 mb-12">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center font-bold text-white text-sm">
-                GG
-              </div>
-              <div className="flex flex-col leading-tight">
-                <span className="font-bold text-xs">GORILLA</span>
-                <span className="text-red-600 text-xs font-bold">NUTRITION</span>
-              </div>
+            <div className="mb-4">
+              <img src="/manus-storage/logo-1_2e613ecc.png" alt="Gorilla Gear Nutrition" className="h-10 w-auto" />
             </div>
             <p className="text-gray-400 text-sm">Premium performance nutrition for dedicated athletes and fitness enthusiasts.</p>
             <div className="flex gap-4 mt-4">

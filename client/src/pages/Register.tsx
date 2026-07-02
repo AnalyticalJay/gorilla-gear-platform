@@ -131,7 +131,7 @@ export default function Register() {
       {/* Navigation */}
       <nav className="border-b border-border bg-card">
         <div className="container flex items-center justify-between py-4">
-          <div className="text-2xl font-bold text-accent">Gorilla Gear</div>
+          <img src="/manus-storage/logo-1_2e613ecc.png" alt="Gorilla Gear Nutrition" className="h-10 w-auto" />
           <Button variant="ghost" asChild>
             <a href="/">Back to Home</a>
           </Button>
