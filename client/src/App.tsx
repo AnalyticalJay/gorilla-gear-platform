@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 import Register from "./pages/Register";
 import Catalogue from "./pages/Catalogue";
+import QuoteRequest from "./pages/QuoteRequest";
 import QuoteBuilder from "./pages/QuoteBuilder";
 import AdminDashboard from "./pages/AdminDashboard";
 import CustomerDashboard from "./pages/CustomerDashboard";
@@ -20,6 +21,7 @@ function Router() {
       <Route path={"/"} component={Landing} />
       <Route path={"/register"} component={Register} />
       <Route path={"/catalogue"} component={Catalogue} />
+      <Route path={"/quote-request"} component={QuoteRequest} />
       <Route path={"/quote-builder"} component={QuoteBuilder} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin-dashboard"} component={AdminDashboard} />

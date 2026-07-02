@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
+import { useQuoteCart } from '@/hooks/useQuoteCart';
 import { trpc } from '@/lib/trpc';
-import { Search, ShoppingCart } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useLocation } from 'wouter';
 
 export default function Catalogue() {
-  const { isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { addItem } = useQuoteCart();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
@@ -21,18 +23,8 @@ export default function Catalogue() {
     limit: 50,
   });
 
-  const addToQuoteMutation = trpc.quote.create.useMutation({
-    onSuccess: () => {
-      alert('Product added to quote! Redirecting to quote builder...');
-      setLocation('/quote-builder');
-    },
-    onError: (error) => {
-      alert(`Error: ${error.message}`);
-    },
-  });
-
-  const handleAddToQuote = (productId: number, price: string) => {
-    if (!isAuthenticated) {
+  const handleAddToQuote = (product: any) => {
+    if (!user) {
       alert('Please log in to add products to your quote');
       return;
     }
@@ -40,19 +32,25 @@ export default function Catalogue() {
     const quantity = prompt('Enter quantity:', '1');
     if (!quantity) return;
 
-    addToQuoteMutation.mutate({
-      items: [
-        {
-          productId,
-          quantity: parseInt(quantity),
-          unitPrice: parseFloat(price),
-        },
-      ],
-    }, {
-      onSuccess: () => {
-        setLocation('/quote-builder');
-      },
+    const qty = parseInt(quantity);
+    if (qty <= 0) {
+      alert('Please enter a valid quantity');
+      return;
+    }
+
+    const brandName = brands.find((b: any) => b.id === product.brandId)?.name || 'Unknown';
+
+    addItem({
+      productId: product.id,
+      name: product.name,
+      sku: product.sku,
+      price: parseFloat(product.price),
+      quantity: qty,
+      brandId: product.brandId,
+      brandName,
     });
+
+    alert(`${product.name} added to quote!`);
   };
 
   const isLoading = categoriesLoading || brandsLoading || productsLoading;
@@ -80,34 +78,21 @@ export default function Catalogue() {
         <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '32px' }}>
           {/* SIDEBAR FILTERS */}
           <div style={{
-            background: '#F5F5F5',
+            background: '#FAFAFA',
+            padding: '24px',
             borderRadius: '8px',
-            padding: '20px',
             height: 'fit-content',
-            border: '1px solid #E0E0E0'
+            position: 'sticky',
+            top: '100px'
           }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '16px'
-            }}>
-              <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#000000', letterSpacing: '0.5px' }}>
-                FILTERS
-              </h3>
-            </div>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '16px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Filters
+            </h3>
 
-            {/* CATEGORY FILTER */}
+            {/* Category Filter */}
             <div style={{ marginBottom: '24px' }}>
-              <label style={{
-                display: 'block',
-                fontSize: '12px',
-                fontWeight: '600',
-                color: '#000000',
-                marginBottom: '8px',
-                letterSpacing: '0.5px'
-              }}>
-                CATEGORY
+              <label style={{ fontSize: '12px', fontWeight: '700', display: 'block', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Category
               </label>
               <select
                 value={selectedCategory || ''}
@@ -115,34 +100,23 @@ export default function Catalogue() {
                 style={{
                   width: '100%',
                   padding: '8px 12px',
-                  background: '#FFFFFF',
-                  border: '1px solid #E0E0E0',
+                  border: '1px solid #DDD',
                   borderRadius: '4px',
-                  fontSize: '13px',
-                  color: '#000000',
-                  cursor: 'pointer'
+                  fontSize: '14px',
+                  backgroundColor: '#FFF'
                 }}
               >
                 <option value="">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
+                {categories.map((cat: any) => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
               </select>
             </div>
 
-            {/* BRAND FILTER */}
-            <div>
-              <label style={{
-                display: 'block',
-                fontSize: '12px',
-                fontWeight: '600',
-                color: '#000000',
-                marginBottom: '8px',
-                letterSpacing: '0.5px'
-              }}>
-                BRAND
+            {/* Brand Filter */}
+            <div style={{ marginBottom: '24px' }}>
+              <label style={{ fontSize: '12px', fontWeight: '700', display: 'block', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Brand
               </label>
               <select
                 value={selectedBrand || ''}
@@ -150,263 +124,154 @@ export default function Catalogue() {
                 style={{
                   width: '100%',
                   padding: '8px 12px',
-                  background: '#FFFFFF',
-                  border: '1px solid #E0E0E0',
+                  border: '1px solid #DDD',
                   borderRadius: '4px',
-                  fontSize: '13px',
-                  color: '#000000',
-                  cursor: 'pointer'
+                  fontSize: '14px',
+                  backgroundColor: '#FFF'
                 }}
               >
                 <option value="">All Brands</option>
-                {brands.map((brand) => (
-                  <option key={brand.id} value={brand.id}>
-                    {brand.name}
-                  </option>
+                {brands.map((brand: any) => (
+                  <option key={brand.id} value={brand.id}>{brand.name}</option>
                 ))}
               </select>
             </div>
-
-            {/* CLEAR FILTERS */}
-            {(selectedCategory || selectedBrand || searchQuery) && (
-              <button
-                onClick={() => {
-                  setSelectedCategory(null);
-                  setSelectedBrand(null);
-                  setSearchQuery('');
-                }}
-                style={{
-                  width: '100%',
-                  marginTop: '16px',
-                  padding: '8px 12px',
-                  background: '#FFFFFF',
-                  border: '1px solid #E0E0E0',
-                  borderRadius: '4px',
-                  fontSize: '12px',
-                  fontWeight: '600',
-                  color: '#000000',
-                  cursor: 'pointer',
-                  letterSpacing: '0.5px'
-                }}
-              >
-                CLEAR FILTERS
-              </button>
-            )}
           </div>
 
-          {/* MAIN CONTENT */}
+          {/* PRODUCTS SECTION */}
           <div>
             {/* SEARCH BAR */}
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: '#F5F5F5',
-                border: '1px solid #E0E0E0',
-                borderRadius: '8px',
-                padding: '12px 16px'
-              }}>
-                <Search size={18} style={{ color: '#999999' }} />
+            <div style={{ marginBottom: '32px' }}>
+              <div style={{ position: 'relative' }}>
+                <Search style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#999', width: '20px', height: '20px' }} />
                 <input
                   type="text"
                   placeholder="Search products..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={{
-                    flex: 1,
-                    background: 'none',
-                    border: 'none',
-                    outline: 'none',
+                    width: '100%',
+                    padding: '12px 12px 12px 40px',
+                    border: '1px solid #DDD',
+                    borderRadius: '4px',
                     fontSize: '14px',
-                    color: '#000000'
+                    backgroundColor: '#FFF'
                   }}
                 />
               </div>
             </div>
 
-            {/* RESULTS COUNT */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '24px'
-            }}>
-              <p style={{ fontSize: '13px', color: '#999999' }}>
-                {isLoading ? 'Loading...' : `${products.length} products found`}
+            {/* SORT OPTIONS */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+              <p style={{ fontSize: '14px', color: '#666' }}>
+                {products.length} products found
               </p>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '12px' }}>
                 <button style={{
-                  padding: '6px 12px',
-                  background: '#000000',
-                  color: '#FFFFFF',
+                  padding: '8px 16px',
+                  backgroundColor: '#000',
+                  color: '#FFF',
                   border: 'none',
                   borderRadius: '4px',
-                  fontSize: '12px',
-                  fontWeight: '600',
                   cursor: 'pointer',
-                  letterSpacing: '0.5px'
+                  fontSize: '12px',
+                  fontWeight: '700'
                 }}>
-                  FEATURED
+                  Featured
                 </button>
                 <button style={{
-                  padding: '6px 12px',
-                  background: '#FFFFFF',
-                  color: '#000000',
-                  border: '1px solid #E0E0E0',
+                  padding: '8px 16px',
+                  backgroundColor: '#FFF',
+                  color: '#000',
+                  border: '1px solid #DDD',
                   borderRadius: '4px',
-                  fontSize: '12px',
-                  fontWeight: '600',
                   cursor: 'pointer',
-                  letterSpacing: '0.5px'
+                  fontSize: '12px',
+                  fontWeight: '700'
                 }}>
-                  NEWEST
+                  Newest
                 </button>
               </div>
             </div>
 
-            {/* PRODUCT GRID */}
+            {/* PRODUCTS GRID */}
             {isLoading ? (
               <div style={{ textAlign: 'center', padding: '40px' }}>
-                <p style={{ color: '#999999' }}>Loading products...</p>
+                <p>Loading products...</p>
               </div>
             ) : products.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px' }}>
-                <p style={{ color: '#999999' }}>No products found. Try adjusting your filters.</p>
+              <div style={{ textAlign: 'center', padding: '40px', backgroundColor: '#F5F5F5', borderRadius: '8px' }}>
+                <p style={{ color: '#999' }}>No products found. Try adjusting your filters.</p>
               </div>
             ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                gap: '20px'
-              }}>
-                {products.map((product) => (
-                  <div
-                    key={product.id}
-                    style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #E0E0E0',
-                      borderRadius: '8px',
-                      overflow: 'hidden',
-                      transition: 'all 200ms'
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLElement).style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
-                      (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)';
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLElement).style.boxShadow = 'none';
-                      (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
-                    }}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '24px' }}>
+                {products.map((product: any) => (
+                  <div key={product.id} style={{
+                    border: '1px solid #E0E0E0',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                    backgroundColor: '#FFF',
+                    transition: 'box-shadow 0.2s',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+                  }}
+                  onMouseLeave={(e) => {
+                    (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+                  }}
                   >
-                    {/* PRODUCT IMAGE */}
+                    {/* Product Image Placeholder */}
                     <div style={{
-                      height: '180px',
-                      background: '#F5F5F5',
+                      height: '200px',
+                      backgroundColor: '#F5F5F5',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      borderBottom: '1px solid #E0E0E0'
+                      color: '#CCC',
+                      fontSize: '14px'
                     }}>
-                      <div style={{ textAlign: 'center' }}>
-                        <ShoppingCart size={32} style={{ color: '#CCCCCC', margin: '0 auto 8px' }} />
-                        <p style={{ fontSize: '12px', color: '#999999' }}>Product Image</p>
-                      </div>
+                      Product Image
                     </div>
 
-                    {/* PRODUCT INFO */}
+                    {/* Product Info */}
                     <div style={{ padding: '16px' }}>
-                      <h4 style={{
-                        fontSize: '13px',
-                        fontWeight: '700',
-                        marginBottom: '4px',
-                        color: '#000000',
-                        lineHeight: '1.4',
-                        minHeight: '32px'
-                      }}>
+                      <h4 style={{ fontSize: '14px', fontWeight: '700', marginBottom: '4px', color: '#000', minHeight: '40px' }}>
                         {product.name}
                       </h4>
-
-                      <p style={{
-                        fontSize: '12px',
-                        color: '#999999',
-                        marginBottom: '8px'
-                      }}>
+                      <p style={{ fontSize: '12px', color: '#999', marginBottom: '12px' }}>
                         SKU: {product.sku}
                       </p>
-
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        marginBottom: '12px'
-                      }}>
-                        <div>
-                          <p style={{
-                            fontSize: '11px',
-                            color: '#999999',
-                            marginBottom: '2px'
-                          }}>
-                            WHOLESALE PRICE
-                          </p>
-                          <p style={{
-                            fontSize: '18px',
-                            fontWeight: '700',
-                            color: '#000000'
-                          }}>
-                            R{parseFloat(product.price).toFixed(2)}
-                          </p>
-                        </div>
-                        <div style={{
-                          textAlign: 'right',
-                          fontSize: '11px',
-                          color: '#999999'
-                        }}>
-                          <p>{product.stockQuantity} in stock</p>
-                        </div>
+                      <p style={{ fontSize: '12px', color: '#999', marginBottom: '12px' }}>
+                        {product.stockQuantity > 0 ? `${product.stockQuantity} in stock` : 'Out of stock'}
+                      </p>
+                      <div style={{ marginBottom: '12px' }}>
+                        <p style={{ fontSize: '12px', color: '#999', marginBottom: '4px' }}>WHOLESALE PRICE</p>
+                        <p style={{ fontSize: '18px', fontWeight: '700', color: '#000' }}>
+                          R{parseFloat(product.price).toFixed(2)}
+                        </p>
                       </div>
 
-                      {/* ADD TO QUOTE BUTTON */}
+                      {/* Add to Quote Button */}
                       <button
-                        onClick={() => handleAddToQuote(product.id, String(product.price))}
-                        disabled={addToQuoteMutation.isPending}
+                        onClick={() => handleAddToQuote(product)}
+                        disabled={product.stockQuantity === 0}
                         style={{
                           width: '100%',
                           padding: '10px',
-                          background: isAuthenticated ? '#000000' : '#CCCCCC',
-                          color: '#FFFFFF',
+                          backgroundColor: product.stockQuantity === 0 ? '#CCC' : '#000',
+                          color: '#FFF',
                           border: 'none',
                           borderRadius: '4px',
+                          cursor: product.stockQuantity === 0 ? 'not-allowed' : 'pointer',
                           fontSize: '12px',
-                          fontWeight: '600',
-                          cursor: isAuthenticated ? 'pointer' : 'not-allowed',
-                          letterSpacing: '0.5px',
-                          transition: 'all 200ms'
-                        }}
-                        onMouseEnter={(e) => {
-                          if (isAuthenticated) {
-                            (e.currentTarget as HTMLElement).style.background = '#333333';
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          if (isAuthenticated) {
-                            (e.currentTarget as HTMLElement).style.background = '#000000';
-                          }
+                          fontWeight: '700',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.5px'
                         }}
                       >
-                        {addToQuoteMutation.isPending ? 'ADDING...' : 'ADD TO QUOTE'}
+                        {product.stockQuantity === 0 ? 'Out of Stock' : 'Add to Quote'}
                       </button>
-
-                      {!isAuthenticated && (
-                        <p style={{
-                          fontSize: '11px',
-                          color: '#999999',
-                          marginTop: '8px',
-                          textAlign: 'center'
-                        }}>
-                          Log in to add to quote
-                        </p>
-                      )}
                     </div>
                   </div>
                 ))}
