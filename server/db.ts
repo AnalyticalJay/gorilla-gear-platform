@@ -553,3 +553,34 @@ export async function deleteProduct(productId: number) {
     .set({ isActive: false })
     .where(eq(products.id, productId));
 }
+
+export async function addProductImage(productId: number, imageUrl: string, altText?: string, sortOrder: number = 0) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.insert(productImages).values({
+    productId,
+    imageUrl,
+    altText: altText || '',
+    sortOrder,
+  });
+}
+
+export async function deleteProductImage(imageId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .delete(productImages)
+    .where(eq(productImages.id, imageId));
+}
+
+export async function updateProductImageOrder(imageId: number, sortOrder: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db
+    .update(productImages)
+    .set({ sortOrder })
+    .where(eq(productImages.id, imageId));
+}

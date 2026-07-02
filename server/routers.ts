@@ -453,6 +453,31 @@ export const appRouter = router({
         });
         return { success: true, message: "Product deleted" };
       }),
+
+    uploadImage: adminProcedure
+      .input(z.object({
+        productId: z.number(),
+        imageUrl: z.string(),
+        altText: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.addProductImage(input.productId, input.imageUrl, input.altText);
+        return { success: true, message: "Image uploaded" };
+      }),
+
+    deleteImage: adminProcedure
+      .input(z.object({ imageId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteProductImage(input.imageId);
+        return { success: true, message: "Image deleted" };
+      }),
+
+    getProductImages: publicProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ input }) => {
+        return await db.getProductImages(input.productId);
+      }),
+
   }),
     getBrands: publicProcedure.query(async () => {
       return await db.getAllBrands();

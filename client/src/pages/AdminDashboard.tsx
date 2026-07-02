@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
+import { ProductImageUpload } from '@/components/ProductImageUpload';
 import {
   Menu,
   X,
@@ -936,6 +937,11 @@ function ProductsSection() {
           </table>
         </div>
       )}
+
+      {/* Image Upload Section */}
+      {editingProduct && (
+        <ProductImageUpload productId={editingProduct.id} />
+      )}
     </div>
   );
 }
@@ -1224,4 +1230,109 @@ function QuotesSection() {
       )}
     </div>
   );
+
+
+// Image Upload Component
+function ImageUploadSection({ productId }: { productId: number }) {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const uploadImageMutation = trpc.product.uploadImage.useMutation({
+    onSuccess: () => {
+      setSelectedFile(null);
+      alert('Image uploaded successfully!');
+    },
+    onError: (error: any) => alert('Error uploading image: ' + error.message)
+  });
+
+  const deleteImageMutation = trpc.product.deleteImage.useMutation({
+    onSuccess: () => {
+      alert('Image deleted successfully!');
+    },
+    onError: (error: any) => alert('Error deleting image: ' + error.message)
+  });
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!selectedFile) {
+      alert('Please select a file');
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const base64 = event.target?.result as string;
+        uploadImageMutation.mutate({
+          productId,
+          imageUrl: base64,
+          altText: selectedFile.name
+        });
+        setIsUploading(false);
+      };
+      reader.readAsDataURL(selectedFile);
+    } catch (error) {
+      alert('Error uploading image');
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <div style={{
+      background: '#F5F5F5',
+      border: '1px solid #E0E0E0',
+      borderRadius: '8px',
+      padding: '24px',
+      marginTop: '24px'
+    }}>
+      <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '16px', color: '#000000' }}>
+        Product Images
+      </h3>
+      <div style={{
+        display: 'flex',
+        gap: '16px',
+        marginBottom: '16px',
+        flexWrap: 'wrap'
+      }}>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleFileSelect}
+          style={{
+            padding: '10px 12px',
+            border: '1px solid #DDD',
+            borderRadius: '4px',
+            fontSize: '13px',
+            flex: 1,
+            minWidth: '200px'
+          }}
+        />
+        <button
+          onClick={handleUpload}
+          disabled={!selectedFile || isUploading}
+          style={{
+            padding: '10px 20px',
+            backgroundColor: '#000000',
+            color: '#FFFFFF',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: selectedFile && !isUploading ? 'pointer' : 'not-allowed',
+            fontSize: '12px',
+            fontWeight: '700',
+            opacity: selectedFile && !isUploading ? 1 : 0.5
+          }}
+        >
+          {isUploading ? 'Uploading...' : 'Upload Image'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 }
