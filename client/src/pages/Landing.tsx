@@ -40,6 +40,17 @@ export default function Landing() {
     { label: 'CONTACT', href: '#contact' },
   ];
 
+  const mobileMenuLinks = [
+    { label: 'HOME', href: '#home' },
+    { label: 'PRODUCTS', href: '#products' },
+    { label: 'BRANDS', href: '#brands' },
+    { label: 'PRODUCT CATALOGUE', href: '/catalogue' },
+    { label: 'QUOTE REQUEST', href: '/quote-builder' },
+    { label: 'AMBASSADOR', href: '#ambassador' },
+    { label: 'WHY US', href: '#why' },
+    { label: 'CONTACT', href: '#contact' },
+  ];
+
   return (
     <div style={{ background: '#FFFFFF', color: '#000000' }}>
       {/* FIXED NAVIGATION */}
@@ -182,23 +193,30 @@ export default function Landing() {
           flexDirection: 'column',
           gap: '12px'
         }}>
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              style={{
-                fontSize: '14px',
-                fontWeight: '600',
-                textDecoration: 'none',
-                color: '#000000',
-                padding: '12px 0',
-                borderBottom: '1px solid #F5F5F5'
-              }}
-            >
-              {link.label}
-            </a>
-          ))}
+          {mobileMenuLinks.map((link) => {
+            const isActionLink = link.href.startsWith('/');
+            return (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  fontSize: '14px',
+                  fontWeight: isActionLink ? '700' : '600',
+                  textDecoration: 'none',
+                  color: isActionLink ? '#000000' : '#666666',
+                  padding: isActionLink ? '12px 12px' : '12px 0',
+                  borderBottom: '1px solid #F5F5F5',
+                  backgroundColor: isActionLink ? '#F5F5F5' : 'transparent',
+                  marginLeft: isActionLink ? '-16px' : '0',
+                  marginRight: isActionLink ? '-16px' : '0',
+                  display: 'block'
+                }}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </div>
       )}
 
