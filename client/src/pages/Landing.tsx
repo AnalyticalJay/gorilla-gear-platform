@@ -19,8 +19,18 @@ export default function Landing() {
   const { isAuthenticated, user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Brand colors from design system
+  const colors = {
+    primary: '#000000',      // Matte Black (primary)
+    accent: '#FFFFFF',       // White (accent for text on dark)
+    background: '#FFFFFF',   // White background for sections
+    dark: '#000000',         // Dark text
+    lightGrey: '#F5F5F5',    // Light grey for alternating sections
+    border: '#E0E0E0',       // Light border
+  };
+
   return (
-    <div style={{ background: '#111111', color: '#FFFFFF' }}>
+    <div style={{ background: '#FFFFFF', color: '#000000' }}>
       {/* FIXED NAVIGATION */}
       <nav style={{
         position: 'fixed',
@@ -28,111 +38,106 @@ export default function Landing() {
         left: 0,
         right: 0,
         zIndex: 50,
-        background: 'rgba(17, 17, 17, 0.95)',
-        backdropFilter: 'blur(10px)',
-        borderBottom: '1px solid rgba(51, 51, 51, 0.5)',
-        height: '64px',
+        background: '#FFFFFF',
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+        height: '72px',
         display: 'flex',
         alignItems: 'center'
       }}>
         <div style={{
           width: '100%',
-          padding: '0 16px',
+          padding: '0 24px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          maxWidth: '1280px',
+          maxWidth: '1400px',
           margin: '0 auto'
         }}>
           {/* Left Nav */}
-          <div style={{ display: 'flex', gap: '32px', flex: 1 }}>
-            <a href="#home" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>HOME</a>
-            <a href="#products" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>PRODUCTS</a>
-            <a href="#brands" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>BRANDS</a>
+          <div style={{ display: 'flex', gap: '40px', flex: 1 }}>
+            <a href="#home" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>HOME</a>
+            <a href="#products" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>PRODUCTS</a>
+            <a href="#brands" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>BRANDS</a>
           </div>
 
           {/* Center Logo */}
           <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-            <div style={{
-              height: '32px',
-              width: '96px',
-              background: 'linear-gradient(to right, #7CFF00, #6BFF00)',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 'bold',
-              fontSize: '12px',
-              color: '#111111'
-            }}>
-              GG
-            </div>
+            <img src="/manus-storage/logo_extracted_4b89a541.png" alt="Gorilla Gear Nutrition" style={{
+              height: '48px',
+              width: 'auto',
+              objectFit: 'contain'
+            }} />
           </div>
 
           {/* Right Nav */}
-          <div style={{ display: 'flex', gap: '32px', flex: 1, justifyContent: 'flex-end' }}>
-            <a href="#ambassador" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>AMBASSADOR</a>
-            <a href="#why" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>WHY US</a>
-            <a href="#contact" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>CONTACT</a>
+          <div style={{ display: 'flex', gap: '40px', flex: 1, justifyContent: 'flex-end' }}>
+            <a href="#ambassador" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>AMBASSADOR</a>
+            <a href="#why" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>WHY US</a>
+            <a href="#contact" style={{ fontSize: '13px', fontWeight: '600', textDecoration: 'none', color: '#000000', letterSpacing: '0.5px' }}>CONTACT</a>
           </div>
 
           {/* Auth Buttons */}
-          <div style={{ display: 'flex', gap: '8px', marginLeft: '32px' }}>
+          <div style={{ display: 'flex', gap: '8px', marginLeft: '40px' }}>
             {isAuthenticated ? (
               <>
                 {user?.role === 'admin' && (
                   <a href="/admin-dashboard" style={{
-                    padding: '4px 8px',
-                    border: '1px solid #7CFF00',
-                    borderRadius: '6px',
+                    padding: '8px 16px',
+                    border: '1.5px solid #000000',
+                    borderRadius: '4px',
                     fontSize: '12px',
-                    fontWeight: 'bold',
+                    fontWeight: '600',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    letterSpacing: '0.5px'
                   }}>ADMIN</a>
                 )}
                 {user?.role === 'ambassador' && (
                   <a href="/ambassador-dashboard" style={{
-                    padding: '4px 8px',
-                    border: '1px solid #7CFF00',
-                    borderRadius: '6px',
+                    padding: '8px 16px',
+                    border: '1.5px solid #000000',
+                    borderRadius: '4px',
                     fontSize: '12px',
-                    fontWeight: 'bold',
+                    fontWeight: '600',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    letterSpacing: '0.5px'
                   }}>AMBASSADOR</a>
                 )}
                 {user?.role === 'customer' && (
                   <a href="/dashboard" style={{
-                    padding: '4px 8px',
-                    border: '1px solid #7CFF00',
-                    borderRadius: '6px',
+                    padding: '8px 16px',
+                    border: '1.5px solid #000000',
+                    borderRadius: '4px',
                     fontSize: '12px',
-                    fontWeight: 'bold',
+                    fontWeight: '600',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    letterSpacing: '0.5px'
                   }}>DASHBOARD</a>
                 )}
               </>
             ) : (
               <>
                 <a href={getLoginUrl()} style={{
-                  padding: '4px 8px',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  borderRadius: '6px',
+                  padding: '8px 16px',
+                  border: '1.5px solid #000000',
+                  borderRadius: '4px',
                   fontSize: '12px',
-                  fontWeight: 'bold',
+                  fontWeight: '600',
                   textDecoration: 'none',
-                  color: '#FFFFFF'
+                  color: '#000000',
+                  letterSpacing: '0.5px'
                 }}>LOGIN</a>
                 <a href="/register" style={{
-                  padding: '4px 8px',
-                  background: '#7CFF00',
-                  borderRadius: '6px',
+                  padding: '8px 16px',
+                  background: '#000000',
+                  borderRadius: '4px',
                   fontSize: '12px',
-                  fontWeight: 'bold',
+                  fontWeight: '600',
                   textDecoration: 'none',
-                  color: '#111111'
+                  color: '#FFFFFF',
+                  letterSpacing: '0.5px'
                 }}>REGISTER</a>
               </>
             )}
@@ -143,7 +148,7 @@ export default function Landing() {
             display: 'none',
             background: 'none',
             border: 'none',
-            color: '#FFFFFF',
+            color: '#000000',
             cursor: 'pointer'
           }}>
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -152,55 +157,58 @@ export default function Landing() {
       </nav>
 
       {/* MAIN CONTENT */}
-      <main style={{ paddingTop: '64px' }}>
+      <main style={{ paddingTop: '72px' }}>
         {/* HERO SECTION */}
         <section id="home" style={{
-          padding: '48px 16px',
-          background: 'linear-gradient(to bottom, rgba(124, 255, 0, 0.05), transparent)'
+          padding: '80px 24px',
+          background: '#FFFFFF'
         }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
             <div style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: '32px',
+              gap: '60px',
               alignItems: 'center'
             }}>
               {/* Left Content */}
               <div>
-                <p style={{ color: '#7CFF00', fontWeight: 'bold', fontSize: '12px', letterSpacing: '1px', marginBottom: '16px' }}>
+                <p style={{ color: '#666666', fontWeight: '600', fontSize: '13px', letterSpacing: '1.5px', marginBottom: '24px', textTransform: 'uppercase' }}>
                   PREMIUM SUPPLEMENTS • UNMATCHED PERFORMANCE
                 </p>
-                <h1 style={{ fontSize: '48px', fontWeight: 'bold', marginBottom: '16px' }}>
-                  FUEL YOUR <span style={{ color: '#7CFF00' }}>POTENTIAL</span>
+                <h1 style={{ fontSize: '56px', fontWeight: '900', marginBottom: '16px', lineHeight: '1.1', color: '#000000' }}>
+                  FUEL YOUR <span style={{ color: '#000000' }}>POTENTIAL</span>
                 </h1>
-                <h2 style={{ fontSize: '32px', fontWeight: 'bold', color: '#7CFF00', marginBottom: '16px' }}>
+                <h2 style={{ fontSize: '36px', fontWeight: '700', color: '#000000', marginBottom: '24px' }}>
                   BUILT TO PERFORM
                 </h2>
-                <p style={{ fontSize: '16px', color: '#A9A9A9', marginBottom: '24px', lineHeight: '1.6' }}>
+                <p style={{ fontSize: '16px', color: '#666666', marginBottom: '32px', lineHeight: '1.8', maxWidth: '500px' }}>
                   High-quality performance nutrition for dedicated athletes and fitness enthusiasts. Exclusive wholesale pricing for approved members.
                 </p>
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div style={{ display: 'flex', gap: '16px' }}>
                   <a href="/register" style={{
-                    padding: '12px 24px',
-                    background: '#7CFF00',
-                    color: '#111111',
-                    fontWeight: 'bold',
+                    padding: '14px 32px',
+                    background: '#000000',
+                    color: '#FFFFFF',
+                    fontWeight: '700',
                     fontSize: '14px',
-                    borderRadius: '8px',
+                    borderRadius: '4px',
                     textDecoration: 'none',
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    letterSpacing: '0.5px',
+                    cursor: 'pointer'
                   }}>
                     APPLY FOR MEMBERSHIP
                   </a>
                   <a href="#products" style={{
-                    padding: '12px 24px',
-                    border: '2px solid #7CFF00',
-                    color: '#FFFFFF',
-                    fontWeight: 'bold',
+                    padding: '14px 32px',
+                    border: '2px solid #000000',
+                    color: '#000000',
+                    fontWeight: '700',
                     fontSize: '14px',
-                    borderRadius: '8px',
+                    borderRadius: '4px',
                     textDecoration: 'none',
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    letterSpacing: '0.5px'
                   }}>
                     BROWSE PRODUCTS
                   </a>
@@ -209,17 +217,17 @@ export default function Landing() {
 
               {/* Right Image Placeholder */}
               <div style={{
-                height: '320px',
-                background: 'linear-gradient(135deg, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
-                borderRadius: '12px',
-                border: '1px solid rgba(124, 255, 0, 0.3)',
+                height: '400px',
+                background: '#F5F5F5',
+                borderRadius: '8px',
+                border: '1px solid #E0E0E0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
               }}>
                 <div style={{ textAlign: 'center' }}>
-                  <Shield size={64} style={{ color: 'rgba(124, 255, 0, 0.3)', margin: '0 auto 8px' }} />
-                  <p style={{ color: '#A9A9A9', fontSize: '14px' }}>Premium Athlete Image</p>
+                  <Shield size={80} style={{ color: '#CCCCCC', margin: '0 auto 16px' }} />
+                  <p style={{ color: '#999999', fontSize: '16px' }}>Premium Athlete Image</p>
                 </div>
               </div>
             </div>
@@ -228,8 +236,8 @@ export default function Landing() {
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '12px',
-              marginTop: '32px'
+              gap: '16px',
+              marginTop: '60px'
             }}>
               {[
                 { icon: Shield, title: 'EXCLUSIVE ACCESS', desc: 'For approved members' },
@@ -240,16 +248,15 @@ export default function Landing() {
                 const Icon = item.icon;
                 return (
                   <div key={idx} style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    backdropFilter: 'blur(10px)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: '#F5F5F5',
+                    border: '1px solid #E0E0E0',
                     borderRadius: '8px',
-                    padding: '12px',
+                    padding: '20px',
                     transition: 'all 200ms'
                   }}>
-                    <Icon size={16} style={{ color: '#7CFF00', marginBottom: '8px' }} />
-                    <p style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '4px' }}>{item.title}</p>
-                    <p style={{ fontSize: '12px', color: '#A9A9A9' }}>{item.desc}</p>
+                    <Icon size={20} style={{ color: '#000000', marginBottom: '12px' }} />
+                    <p style={{ fontWeight: '700', fontSize: '13px', marginBottom: '6px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</p>
+                    <p style={{ fontSize: '13px', color: '#999999' }}>{item.desc}</p>
                   </div>
                 );
               })}
@@ -259,31 +266,32 @@ export default function Landing() {
 
         {/* TRUSTED BRANDS */}
         <section id="brands" style={{
-          padding: '40px 16px',
-          background: 'rgba(255, 255, 255, 0.05)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+          padding: '60px 24px',
+          background: '#F5F5F5',
+          borderTop: '1px solid #E0E0E0',
+          borderBottom: '1px solid #E0E0E0'
         }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: '24px', fontWeight: 'bold', textAlign: 'center', marginBottom: '24px' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '28px', fontWeight: '700', textAlign: 'center', marginBottom: '48px', color: '#000000' }}>
               TRUSTED PREMIUM BRANDS
             </h2>
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(5, 1fr)',
-              gap: '16px'
+              gap: '20px'
             }}>
               {['ON', 'MUSASHI', 'MK', 'DYMATIZE', 'CELLUCOR'].map((brand, idx) => (
                 <div key={idx} style={{
-                  height: '32px',
-                  background: 'linear-gradient(135deg, #333333, #222222)',
+                  height: '80px',
+                  background: '#FFFFFF',
+                  border: '1px solid #E0E0E0',
                   borderRadius: '8px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '12px',
-                  fontWeight: 'bold',
-                  color: '#A9A9A9'
+                  fontSize: '14px',
+                  fontWeight: '700',
+                  color: '#666666'
                 }}>
                   {brand}
                 </div>
@@ -293,22 +301,22 @@ export default function Landing() {
         </section>
 
         {/* PRODUCT CATEGORIES */}
-        <section id="products" style={{ padding: '48px 16px' }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '8px' }}>
+        <section id="products" style={{ padding: '80px 24px', background: '#FFFFFF' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '36px', fontWeight: '700', textAlign: 'center', marginBottom: '16px', color: '#000000' }}>
               SHOP TOP CATEGORIES
             </h2>
             <div style={{
-              width: '48px',
-              height: '4px',
-              background: '#7CFF00',
-              margin: '0 auto 32px'
+              width: '60px',
+              height: '3px',
+              background: '#000000',
+              margin: '0 auto 60px'
             }} />
             
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(5, 1fr)',
-              gap: '16px'
+              gap: '20px'
             }}>
               {[
                 { name: 'PROTEIN', count: '24 Products' },
@@ -319,46 +327,49 @@ export default function Landing() {
               ].map((cat, idx) => (
                 <div key={idx}>
                   <div style={{
-                    height: '160px',
-                    background: 'linear-gradient(135deg, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
+                    height: '200px',
+                    background: '#F5F5F5',
                     borderRadius: '8px',
-                    border: '1px solid rgba(124, 255, 0, 0.3)',
+                    border: '1px solid #E0E0E0',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    marginBottom: '8px',
-                    fontSize: '12px',
-                    color: '#A9A9A9'
+                    marginBottom: '12px',
+                    fontSize: '13px',
+                    color: '#999999',
+                    fontWeight: '600'
                   }}>
                     {cat.name}
                   </div>
-                  <h3 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '4px' }}>{cat.name}</h3>
-                  <p style={{ fontSize: '12px', color: '#A9A9A9', marginBottom: '8px' }}>{cat.count}</p>
+                  <h3 style={{ fontWeight: '700', fontSize: '14px', marginBottom: '6px', color: '#000000', letterSpacing: '0.5px' }}>{cat.name}</h3>
+                  <p style={{ fontSize: '13px', color: '#999999', marginBottom: '12px' }}>{cat.count}</p>
                   <a href="/catalogue" style={{
-                    color: '#7CFF00',
-                    fontWeight: 'bold',
-                    fontSize: '12px',
+                    color: '#000000',
+                    fontWeight: '700',
+                    fontSize: '13px',
                     textDecoration: 'none',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '4px'
+                    gap: '6px',
+                    letterSpacing: '0.5px'
                   }}>
-                    View <ArrowRight size={12} />
+                    View <ArrowRight size={14} />
                   </a>
                 </div>
               ))}
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '32px' }}>
+            <div style={{ textAlign: 'center', marginTop: '60px' }}>
               <a href="/catalogue" style={{
-                padding: '12px 24px',
-                border: '2px solid #7CFF00',
-                color: '#FFFFFF',
-                fontWeight: 'bold',
+                padding: '14px 32px',
+                border: '2px solid #000000',
+                color: '#000000',
+                fontWeight: '700',
                 fontSize: '14px',
-                borderRadius: '8px',
+                borderRadius: '4px',
                 textDecoration: 'none',
-                display: 'inline-block'
+                display: 'inline-block',
+                letterSpacing: '0.5px'
               }}>
                 VIEW ALL PRODUCTS
               </a>
@@ -368,20 +379,20 @@ export default function Landing() {
 
         {/* HOW IT WORKS */}
         <section style={{
-          padding: '48px 16px',
-          background: 'rgba(255, 255, 255, 0.05)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+          padding: '80px 24px',
+          background: '#F5F5F5',
+          borderTop: '1px solid #E0E0E0',
+          borderBottom: '1px solid #E0E0E0'
         }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '32px' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '36px', fontWeight: '700', textAlign: 'center', marginBottom: '60px', color: '#000000' }}>
               HOW IT WORKS
             </h2>
             
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '16px'
+              gap: '20px'
             }}>
               {[
                 { step: '01', title: 'APPLY', desc: 'Complete our membership application form' },
@@ -390,16 +401,16 @@ export default function Landing() {
                 { step: '04', title: 'SHOP', desc: 'Browse and order from our catalogue' }
               ].map((item, idx) => (
                 <div key={idx} style={{
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: '#FFFFFF',
+                  border: '1px solid #E0E0E0',
                   borderRadius: '8px',
-                  padding: '16px'
+                  padding: '28px'
                 }}>
-                  <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#7CFF00', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '28px', fontWeight: '900', color: '#000000', marginBottom: '12px' }}>
                     {item.step}
                   </div>
-                  <h3 style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '8px' }}>{item.title}</h3>
-                  <p style={{ fontSize: '12px', color: '#A9A9A9' }}>{item.desc}</p>
+                  <h3 style={{ fontWeight: '700', fontSize: '14px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</h3>
+                  <p style={{ fontSize: '13px', color: '#999999' }}>{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -407,16 +418,16 @@ export default function Landing() {
         </section>
 
         {/* WHY CHOOSE US */}
-        <section id="why" style={{ padding: '48px 16px' }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '32px' }}>
+        <section id="why" style={{ padding: '80px 24px', background: '#FFFFFF' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '36px', fontWeight: '700', textAlign: 'center', marginBottom: '60px', color: '#000000' }}>
               WHY CHOOSE GORILLA GEAR NUTRITION?
             </h2>
             
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '16px'
+              gap: '20px'
             }}>
               {[
                 { icon: Shield, title: 'EXCLUSIVE ACCESS', desc: 'Wholesale pricing for approved members only' },
@@ -427,11 +438,11 @@ export default function Landing() {
                 const Icon = item.icon;
                 return (
                   <div key={idx} style={{ textAlign: 'center' }}>
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
-                      <Icon size={32} style={{ color: '#7CFF00' }} />
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+                      <Icon size={40} style={{ color: '#000000' }} />
                     </div>
-                    <h3 style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '8px' }}>{item.title}</h3>
-                    <p style={{ fontSize: '12px', color: '#A9A9A9' }}>{item.desc}</p>
+                    <h3 style={{ fontWeight: '700', fontSize: '14px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</h3>
+                    <p style={{ fontSize: '13px', color: '#999999' }}>{item.desc}</p>
                   </div>
                 );
               })}
@@ -441,51 +452,51 @@ export default function Landing() {
 
         {/* AMBASSADOR PROGRAM */}
         <section id="ambassador" style={{
-          padding: '48px 16px',
-          background: 'rgba(255, 255, 255, 0.05)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+          padding: '80px 24px',
+          background: '#F5F5F5',
+          borderTop: '1px solid #E0E0E0',
+          borderBottom: '1px solid #E0E0E0'
         }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
             <div style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: '32px',
+              gap: '60px',
               alignItems: 'center'
             }}>
               {/* Left Image Placeholder */}
               <div style={{
-                height: '320px',
-                background: 'linear-gradient(135deg, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
-                borderRadius: '12px',
-                border: '1px solid rgba(124, 255, 0, 0.3)',
+                height: '400px',
+                background: '#FFFFFF',
+                borderRadius: '8px',
+                border: '1px solid #E0E0E0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
               }}>
                 <div style={{ textAlign: 'center' }}>
-                  <TrendingUp size={64} style={{ color: 'rgba(124, 255, 0, 0.3)', margin: '0 auto 8px' }} />
-                  <p style={{ color: '#A9A9A9', fontSize: '14px' }}>Ambassador Image</p>
+                  <TrendingUp size={80} style={{ color: '#CCCCCC', margin: '0 auto 16px' }} />
+                  <p style={{ color: '#999999', fontSize: '16px' }}>Ambassador Image</p>
                 </div>
               </div>
 
               {/* Right Content */}
               <div>
-                <p style={{ color: '#7CFF00', fontWeight: 'bold', fontSize: '12px', letterSpacing: '1px', marginBottom: '8px' }}>
+                <p style={{ color: '#666666', fontWeight: '600', fontSize: '13px', letterSpacing: '1.5px', marginBottom: '12px', textTransform: 'uppercase' }}>
                   EARN • INSPIRE • GROW
                 </p>
-                <h2 style={{ fontSize: '32px', fontWeight: 'bold', marginBottom: '16px' }}>
+                <h2 style={{ fontSize: '36px', fontWeight: '700', marginBottom: '20px', color: '#000000' }}>
                   JOIN OUR AMBASSADOR PROGRAM
                 </h2>
-                <p style={{ fontSize: '14px', color: '#A9A9A9', marginBottom: '16px', lineHeight: '1.6' }}>
+                <p style={{ fontSize: '16px', color: '#666666', marginBottom: '24px', lineHeight: '1.8' }}>
                   Partner with Gorilla Gear Nutrition and earn 5% commission on every successful referral. It's our way of rewarding your influence.
                 </p>
 
                 <div style={{
                   display: 'grid',
                   gridTemplateColumns: '1fr 1fr',
-                  gap: '8px',
-                  marginBottom: '16px'
+                  gap: '12px',
+                  marginBottom: '24px'
                 }}>
                   {[
                     { icon: null, title: '5%', subtitle: 'COMMISSION', desc: 'On every sale' },
@@ -496,44 +507,46 @@ export default function Landing() {
                     const Icon = item.icon;
                     return (
                       <div key={idx} style={{
-                        background: 'rgba(255, 255, 255, 0.05)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        background: '#FFFFFF',
+                        border: '1px solid #E0E0E0',
                         borderRadius: '8px',
-                        padding: '8px'
+                        padding: '16px'
                       }}>
-                        {Icon && <Icon size={16} style={{ color: '#7CFF00', marginBottom: '4px' }} />}
-                        <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#7CFF00', marginBottom: '4px' }}>
+                        {Icon && <Icon size={18} style={{ color: '#000000', marginBottom: '8px' }} />}
+                        <div style={{ fontSize: '18px', fontWeight: '700', color: '#000000', marginBottom: '4px' }}>
                           {item.title}
                         </div>
-                        <p style={{ fontSize: '11px', fontWeight: 'bold' }}>{item.subtitle}</p>
-                        <p style={{ fontSize: '11px', color: '#A9A9A9' }}>{item.desc}</p>
+                        <p style={{ fontSize: '11px', fontWeight: '600', color: '#000000', letterSpacing: '0.5px' }}>{item.subtitle}</p>
+                        <p style={{ fontSize: '12px', color: '#999999' }}>{item.desc}</p>
                       </div>
                     );
                   })}
                 </div>
 
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div style={{ display: 'flex', gap: '16px' }}>
                   <a href="/register" style={{
-                    padding: '12px 24px',
-                    background: '#7CFF00',
-                    color: '#111111',
-                    fontWeight: 'bold',
+                    padding: '14px 32px',
+                    background: '#000000',
+                    color: '#FFFFFF',
+                    fontWeight: '700',
                     fontSize: '14px',
-                    borderRadius: '8px',
+                    borderRadius: '4px',
                     textDecoration: 'none',
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    letterSpacing: '0.5px'
                   }}>
                     APPLY NOW
                   </a>
                   <a href="#" style={{
-                    padding: '12px 24px',
-                    border: '2px solid #7CFF00',
-                    color: '#FFFFFF',
-                    fontWeight: 'bold',
+                    padding: '14px 32px',
+                    border: '2px solid #000000',
+                    color: '#000000',
+                    fontWeight: '700',
                     fontSize: '14px',
-                    borderRadius: '8px',
+                    borderRadius: '4px',
                     textDecoration: 'none',
-                    textAlign: 'center'
+                    textAlign: 'center',
+                    letterSpacing: '0.5px'
                   }}>
                     LEARN MORE
                   </a>
@@ -544,16 +557,16 @@ export default function Landing() {
         </section>
 
         {/* TESTIMONIALS */}
-        <section style={{ padding: '48px 16px' }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '32px' }}>
+        <section style={{ padding: '80px 24px', background: '#FFFFFF' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '36px', fontWeight: '700', textAlign: 'center', marginBottom: '60px', color: '#000000' }}>
               WHAT OUR MEMBERS SAY
             </h2>
             
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '16px'
+              gap: '20px'
             }}>
               {[
                 { name: 'John Smith', role: 'Fitness Coach', text: 'Best wholesale supplier in the industry. Quality products and exceptional service.' },
@@ -561,22 +574,22 @@ export default function Landing() {
                 { name: 'Mike Davis', role: 'Personal Trainer', text: 'Reliable, professional, and always going the extra mile for their customers.' }
               ].map((testimonial, idx) => (
                 <div key={idx} style={{
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  background: '#F5F5F5',
+                  border: '1px solid #E0E0E0',
                   borderRadius: '8px',
-                  padding: '16px'
+                  padding: '24px'
                 }}>
-                  <div style={{ display: 'flex', gap: '4px', marginBottom: '8px' }}>
+                  <div style={{ display: 'flex', gap: '4px', marginBottom: '12px' }}>
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={12} style={{ fill: '#7CFF00', color: '#7CFF00' }} />
+                      <Star key={i} size={14} style={{ fill: '#000000', color: '#000000' }} />
                     ))}
                   </div>
-                  <p style={{ fontSize: '12px', color: '#A9A9A9', marginBottom: '8px', fontStyle: 'italic' }}>
+                  <p style={{ fontSize: '14px', color: '#666666', marginBottom: '16px', fontStyle: 'italic', lineHeight: '1.6' }}>
                     "{testimonial.text}"
                   </p>
                   <div>
-                    <p style={{ fontWeight: 'bold', fontSize: '12px' }}>{testimonial.name}</p>
-                    <p style={{ fontSize: '11px', color: '#A9A9A9' }}>{testimonial.role}</p>
+                    <p style={{ fontWeight: '700', fontSize: '13px', color: '#000000', letterSpacing: '0.5px' }}>{testimonial.name}</p>
+                    <p style={{ fontSize: '12px', color: '#999999' }}>{testimonial.role}</p>
                   </div>
                 </div>
               ))}
@@ -586,27 +599,27 @@ export default function Landing() {
 
         {/* CTA SECTION */}
         <section style={{
-          padding: '48px 16px',
-          background: 'linear-gradient(to right, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
-          borderTop: '1px solid rgba(124, 255, 0, 0.3)',
-          borderBottom: '1px solid rgba(124, 255, 0, 0.3)'
+          padding: '80px 24px',
+          background: '#000000',
+          color: '#FFFFFF'
         }}>
-          <div style={{ maxWidth: '1024px', margin: '0 auto', textAlign: 'center' }}>
-            <h2 style={{ fontSize: '32px', fontWeight: 'bold', marginBottom: '8px' }}>
+          <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center' }}>
+            <h2 style={{ fontSize: '36px', fontWeight: '700', marginBottom: '12px', color: '#FFFFFF' }}>
               READY TO FUEL YOUR POTENTIAL?
             </h2>
-            <p style={{ fontSize: '14px', color: '#A9A9A9', marginBottom: '16px' }}>
+            <p style={{ fontSize: '16px', color: '#CCCCCC', marginBottom: '24px' }}>
               Join thousands of satisfied members enjoying exclusive wholesale pricing and premium products.
             </p>
             <a href="/register" style={{
-              padding: '12px 24px',
-              background: '#7CFF00',
-              color: '#111111',
-              fontWeight: 'bold',
+              padding: '14px 32px',
+              background: '#FFFFFF',
+              color: '#000000',
+              fontWeight: '700',
               fontSize: '14px',
-              borderRadius: '8px',
+              borderRadius: '4px',
               textDecoration: 'none',
-              display: 'inline-block'
+              display: 'inline-block',
+              letterSpacing: '0.5px'
             }}>
               GET STARTED TODAY
             </a>
@@ -615,115 +628,114 @@ export default function Landing() {
 
         {/* FOOTER */}
         <footer style={{
-          background: 'rgba(0, 0, 0, 0.5)',
-          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          padding: '32px 16px'
+          background: '#F5F5F5',
+          border: '1px solid #E0E0E0',
+          padding: '48px 24px'
         }}>
-          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+          <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
-              gap: '16px',
-              marginBottom: '16px'
+              gap: '40px',
+              marginBottom: '24px'
             }}>
               <div>
-                <div style={{
-                  height: '24px',
-                  width: '64px',
-                  background: 'linear-gradient(to right, #7CFF00, #6BFF00)',
-                  borderRadius: '6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 'bold',
-                  fontSize: '10px',
-                  color: '#111111',
-                  marginBottom: '8px'
-                }}>
-                  GG
-                </div>
-                <p style={{ fontSize: '12px', color: '#A9A9A9' }}>
+                <img src="/manus-storage/logo_extracted_4b89a541.png" alt="Gorilla Gear Nutrition" style={{
+                  height: '36px',
+                  width: 'auto',
+                  objectFit: 'contain',
+                  marginBottom: '12px'
+                }} />
+                <p style={{ fontSize: '13px', color: '#999999', lineHeight: '1.6' }}>
                   Premium performance nutrition for dedicated athletes and fitness enthusiasts.
                 </p>
               </div>
               <div>
-                <h4 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '8px' }}>QUICK LINKS</h4>
+                <h4 style={{ fontWeight: '700', fontSize: '13px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>QUICK LINKS</h4>
                 <ul style={{ listStyle: 'none' }}>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>About Us</a></li>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Products</a></li>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Brands</a></li>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Contact</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>About Us</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>Products</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>Brands</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>Contact</a></li>
                 </ul>
               </div>
               <div>
-                <h4 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '8px' }}>SUPPORT</h4>
+                <h4 style={{ fontWeight: '700', fontSize: '13px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>SUPPORT</h4>
                 <ul style={{ listStyle: 'none' }}>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>FAQs</a></li>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Shipping Info</a></li>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Returns</a></li>
-                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Terms & Conditions</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>FAQs</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>Shipping Info</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>Returns</a></li>
+                  <li><a href="#" style={{ fontSize: '13px', color: '#999999', textDecoration: 'none' }}>Terms & Conditions</a></li>
                 </ul>
               </div>
               <div>
-                <h4 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '8px' }}>FOLLOW US</h4>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <h4 style={{ fontWeight: '700', fontSize: '13px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>FOLLOW US</h4>
+                <div style={{ display: 'flex', gap: '12px' }}>
                   <a href="#" style={{
-                    width: '24px',
-                    height: '24px',
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    borderRadius: '50%',
+                    width: '32px',
+                    height: '32px',
+                    background: '#FFFFFF',
+                    border: '1px solid #E0E0E0',
+                    borderRadius: '4px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '12px',
+                    fontSize: '13px',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    fontWeight: '700'
                   }}>f</a>
                   <a href="#" style={{
-                    width: '24px',
-                    height: '24px',
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    borderRadius: '50%',
+                    width: '32px',
+                    height: '32px',
+                    background: '#FFFFFF',
+                    border: '1px solid #E0E0E0',
+                    borderRadius: '4px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '12px',
+                    fontSize: '13px',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    fontWeight: '700'
                   }}>𝕏</a>
                   <a href="#" style={{
-                    width: '24px',
-                    height: '24px',
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    borderRadius: '50%',
+                    width: '32px',
+                    height: '32px',
+                    background: '#FFFFFF',
+                    border: '1px solid #E0E0E0',
+                    borderRadius: '4px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '12px',
+                    fontSize: '13px',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    fontWeight: '700'
                   }}>📷</a>
                   <a href="#" style={{
-                    width: '24px',
-                    height: '24px',
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    borderRadius: '50%',
+                    width: '32px',
+                    height: '32px',
+                    background: '#FFFFFF',
+                    border: '1px solid #E0E0E0',
+                    borderRadius: '4px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '12px',
+                    fontSize: '13px',
                     textDecoration: 'none',
-                    color: '#FFFFFF'
+                    color: '#000000',
+                    fontWeight: '700'
                   }}>▶</a>
                 </div>
               </div>
             </div>
             <div style={{
-              borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-              paddingTop: '16px',
+              borderTop: '1px solid #E0E0E0',
+              paddingTop: '24px',
               textAlign: 'center',
               fontSize: '12px',
-              color: '#A9A9A9'
+              color: '#999999'
             }}>
               <p>&copy; 2026 Gorilla Gear Nutrition. All rights reserved. | Powered by Strength. Backed by Quality.</p>
             </div>
