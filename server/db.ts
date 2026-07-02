@@ -164,3 +164,191 @@ export async function getUserWithProfile(userId: number) {
     profile,
   };
 }
+
+// Quote functions
+export async function createQuote(input: {
+  userId: number;
+  items: Array<{ productId: number; quantity: number; unitPrice: number }>;
+  referralCode?: string;
+  notes?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const subtotal = input.items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+  const shippingCost = input.referralCode ? 0 : 100;
+  const total = subtotal + shippingCost;
+
+  const result = await db.insert(quotes).values({
+    userId: input.userId,
+    status: "submitted",
+    subtotal: subtotal.toString(),
+    shippingCost: shippingCost.toString(),
+    totalAmount: total.toString(),
+    referralCode: input.referralCode || null,
+    adminNotes: input.notes || null,
+    submittedAt: new Date(),
+  } as any);
+
+  return result;
+}
+
+export async function getQuotesByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(quotes)
+    .where(eq(quotes.userId, userId))
+    .limit(100);
+
+  return result;
+}
+
+export async function getPendingQuotes() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(quotes)
+    .where(eq(quotes.status, "submitted"))
+    .limit(100);
+
+  return result;
+}
+
+export async function updateQuoteStatus(quoteId: number, status: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(quotes).set({ status } as any).where(eq(quotes.id, quoteId));
+}
+
+// Order functions
+export async function createOrder(input: {
+  userId: number;
+  quoteId: number;
+  totalAmount: number;
+  status: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(orders).values({
+    userId: input.userId,
+    quoteId: input.quoteId,
+    totalAmount: input.totalAmount.toString(),
+    status: input.status,
+    subtotal: "0",
+    shippingCost: "0",
+  } as any);
+
+  return result;
+}
+
+export async function getOrdersByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(orders)
+    .where(eq(orders.userId, userId))
+    .limit(100);
+
+  return result;
+}
+
+export async function updateOrderStatus(orderId: number, status: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(orders).set({ status } as any).where(eq(orders.id, orderId));
+}
+
+// Ambassador functions
+export async function createAmbassador(input: {
+  userId: number;
+  referralCode: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(ambassadors).values({
+    userId: input.userId,
+    referralCode: input.referralCode,
+    totalCommissionEarned: "0",
+    totalCommissionPaid: "0",
+  } as any);
+
+  return result;
+}
+
+export async function getAmbassadorByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(ambassadors)
+    .where(eq(ambassadors.userId, userId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function getAmbassadorByReferralCode(referralCode: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(ambassadors)
+    .where(eq(ambassadors.referralCode, referralCode))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+// Commission functions
+export async function createCommission(input: {
+  ambassadorId: number;
+  orderId: number;
+  amount: number;
+  rate?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(commissions).values({
+    ambassadorId: input.ambassadorId,
+    orderId: input.orderId,
+    amount: input.amount.toString(),
+    rate: input.rate ? input.rate.toString() : "5.00",
+    status: "pending",
+  } as any);
+
+  return result;
+}
+
+export async function getCommissionsByAmbassadorId(ambassadorId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(commissions)
+    .where(eq(commissions.ambassadorId, ambassadorId))
+    .limit(100);
+
+  return result;
+}
+
+export async function updateCommissionStatus(commissionId: number, status: "pending" | "approved" | "awaiting_payment" | "paid" | "cancelled") {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(commissions).set({ status }).where(eq(commissions.id, commissionId));
+}

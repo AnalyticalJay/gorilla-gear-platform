@@ -1,297 +1,318 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useAuth } from "@/_core/hooks/useAuth";
-import { useLocation } from "wouter";
-import { Users, FileText, Package, TrendingUp, CheckCircle, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
+import { useLocation } from "wouter";
 import { toast } from "sonner";
-
-// Mock data
-const PENDING_APPROVALS = [
-  {
-    id: 1,
-    name: "John Smith",
-    email: "john@example.com",
-    company: "Smith Trading",
-    submittedAt: "2026-07-01",
-  },
-  {
-    id: 2,
-    name: "Jane Doe",
-    email: "jane@example.com",
-    company: "Doe Enterprises",
-    submittedAt: "2026-07-02",
-  },
-];
-
-const PENDING_QUOTES = [
-  {
-    id: 101,
-    customer: "Smith Trading",
-    items: 5,
-    total: 15000,
-    submittedAt: "2026-07-02",
-    status: "pending",
-  },
-  {
-    id: 102,
-    customer: "Doe Enterprises",
-    items: 3,
-    total: 8500,
-    submittedAt: "2026-07-01",
-    status: "pending",
-  },
-];
-
-const RECENT_ORDERS = [
-  {
-    id: 1001,
-    customer: "Smith Trading",
-    total: 15000,
-    status: "shipped",
-    createdAt: "2026-06-28",
-  },
-  {
-    id: 1002,
-    customer: "Doe Enterprises",
-    total: 8500,
-    status: "processing",
-    createdAt: "2026-06-29",
-  },
-];
+import { CheckCircle, XCircle, AlertCircle, TrendingUp, Users, FileText, Package, Loader2 } from "lucide-react";
 
 export default function AdminDashboard() {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const [, navigate] = useLocation();
+  const [selectedTab, setSelectedTab] = useState("overview");
 
-  if (!isAuthenticated || user?.role !== "admin") {
+  // Redirect if not admin
+  if (user?.role !== "admin") {
     navigate("/");
     return null;
   }
 
+  // Fetch data
+  const { data: pendingApprovals, isLoading: loadingApprovals, refetch: refetchApprovals } = trpc.admin.getPendingApprovals.useQuery();
+  const { data: pendingQuotes, isLoading: loadingQuotes, refetch: refetchQuotes } = trpc.admin.getPendingQuotes.useQuery();
+
+  // Mutations
+  const approveMutation = trpc.admin.approveUser.useMutation({
+    onSuccess: () => {
+      toast.success("User approved!");
+      refetchApprovals();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to approve user");
+    },
+  });
+
+  const rejectMutation = trpc.admin.rejectUser.useMutation({
+    onSuccess: () => {
+      toast.success("User rejected");
+      refetchApprovals();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to reject user");
+    },
+  });
+
+  const approveQuoteMutation = trpc.admin.approveQuote.useMutation({
+    onSuccess: () => {
+      toast.success("Quote approved!");
+      refetchQuotes();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to approve quote");
+    },
+  });
+
+  const rejectQuoteMutation = trpc.admin.rejectQuote.useMutation({
+    onSuccess: () => {
+      toast.success("Quote rejected");
+      refetchQuotes();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to reject quote");
+    },
+  });
+
   const handleApproveUser = (userId: number) => {
-    // TODO: Call approve user API
-    toast.success("User approved");
+    approveMutation.mutate({ userId });
   };
 
   const handleRejectUser = (userId: number) => {
-    // TODO: Call reject user API
-    toast.success("User rejected");
+    rejectMutation.mutate({ userId });
   };
 
   const handleApproveQuote = (quoteId: number) => {
-    // TODO: Call approve quote API
-    toast.success("Quote approved");
+    approveQuoteMutation.mutate({ quoteId });
   };
 
   const handleRejectQuote = (quoteId: number) => {
-    // TODO: Call reject quote API
-    toast.success("Quote rejected");
+    rejectQuoteMutation.mutate({ quoteId });
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Navigation */}
-      <nav className="border-b border-border bg-card">
-        <div className="container flex items-center justify-between py-4">
-          <div className="text-2xl font-bold text-accent">Gorilla Gear Admin</div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground">{user?.email}</span>
-            <Button variant="outline" size="sm">
-              Logout
-            </Button>
-          </div>
+      {/* Header */}
+      <div className="border-b border-border bg-card">
+        <div className="container py-6">
+          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <p className="text-muted-foreground">Manage approvals, quotes, and orders</p>
         </div>
-      </nav>
+      </div>
 
-      <main className="container py-8">
-        {/* KPI Cards */}
-        <div className="mb-8 grid gap-4 md:grid-cols-4">
-          <Card className="border-border bg-card p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Pending Approvals</p>
-                <p className="mt-2 text-3xl font-bold">{PENDING_APPROVALS.length}</p>
-              </div>
-              <Users className="h-8 w-8 text-accent" />
-            </div>
-          </Card>
-
-          <Card className="border-border bg-card p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Pending Quotes</p>
-                <p className="mt-2 text-3xl font-bold">{PENDING_QUOTES.length}</p>
-              </div>
-              <FileText className="h-8 w-8 text-accent" />
-            </div>
-          </Card>
-
-          <Card className="border-border bg-card p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Recent Orders</p>
-                <p className="mt-2 text-3xl font-bold">{RECENT_ORDERS.length}</p>
-              </div>
-              <Package className="h-8 w-8 text-accent" />
-            </div>
-          </Card>
-
-          <Card className="border-border bg-card p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Revenue</p>
-                <p className="mt-2 text-3xl font-bold">R47.5K</p>
-              </div>
-              <TrendingUp className="h-8 w-8 text-accent" />
-            </div>
-          </Card>
-        </div>
-
-        {/* Tabs */}
-        <Tabs defaultValue="approvals" className="space-y-6">
-          <TabsList className="bg-card">
-            <TabsTrigger value="approvals">Member Approvals</TabsTrigger>
-            <TabsTrigger value="quotes">Quote Review</TabsTrigger>
-            <TabsTrigger value="orders">Recent Orders</TabsTrigger>
+      {/* Content */}
+      <div className="container py-8">
+        <Tabs value={selectedTab} onValueChange={setSelectedTab}>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="approvals">
+              Pending Approvals ({pendingApprovals?.length || 0})
+            </TabsTrigger>
+            <TabsTrigger value="quotes">
+              Pending Quotes ({pendingQuotes?.length || 0})
+            </TabsTrigger>
           </TabsList>
 
-          {/* Member Approvals Tab */}
-          <TabsContent value="approvals">
-            <Card className="border-border bg-card p-6">
-              <h2 className="mb-6 text-xl font-bold">Pending Member Approvals</h2>
-
-              {PENDING_APPROVALS.length === 0 ? (
-                <p className="text-muted-foreground">No pending approvals</p>
-              ) : (
-                <div className="space-y-4">
-                  {PENDING_APPROVALS.map(user => (
-                    <div
-                      key={user.id}
-                      className="flex items-center justify-between rounded-lg border border-border bg-background p-4"
-                    >
-                      <div>
-                        <p className="font-semibold">{user.name}</p>
-                        <p className="text-sm text-muted-foreground">{user.email}</p>
-                        <p className="text-sm text-muted-foreground">{user.company}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Submitted: {user.submittedAt}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-accent text-accent-foreground hover:bg-accent/90"
-                          onClick={() => handleApproveUser(user.id)}
-                        >
-                          <CheckCircle className="mr-1 h-4 w-4" />
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleRejectUser(user.id)}
-                        >
-                          <XCircle className="mr-1 h-4 w-4" />
-                          Reject
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Card className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Pending Approvals</p>
+                    <p className="text-3xl font-bold">{pendingApprovals?.length || 0}</p>
+                  </div>
+                  <Users className="h-8 w-8 text-accent opacity-50" />
                 </div>
-              )}
+              </Card>
+
+              <Card className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Pending Quotes</p>
+                    <p className="text-3xl font-bold">{pendingQuotes?.length || 0}</p>
+                  </div>
+                  <FileText className="h-8 w-8 text-accent opacity-50" />
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Active Orders</p>
+                    <p className="text-3xl font-bold">0</p>
+                  </div>
+                  <Package className="h-8 w-8 text-accent opacity-50" />
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Revenue</p>
+                    <p className="text-3xl font-bold">R0</p>
+                  </div>
+                  <TrendingUp className="h-8 w-8 text-accent opacity-50" />
+                </div>
+              </Card>
+            </div>
+
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedTab("approvals")}
+                  className="justify-start"
+                >
+                  <AlertCircle className="mr-2 h-4 w-4" />
+                  Review Pending Approvals
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedTab("quotes")}
+                  className="justify-start"
+                >
+                  <FileText className="mr-2 h-4 w-4" />
+                  Review Pending Quotes
+                </Button>
+                <Button variant="outline" className="justify-start">
+                  <Package className="mr-2 h-4 w-4" />
+                  View All Orders
+                </Button>
+              </div>
             </Card>
           </TabsContent>
 
-          {/* Quote Review Tab */}
-          <TabsContent value="quotes">
-            <Card className="border-border bg-card p-6">
-              <h2 className="mb-6 text-xl font-bold">Pending Quote Review</h2>
-
-              {PENDING_QUOTES.length === 0 ? (
-                <p className="text-muted-foreground">No pending quotes</p>
-              ) : (
-                <div className="space-y-4">
-                  {PENDING_QUOTES.map(quote => (
-                    <div
-                      key={quote.id}
-                      className="flex items-center justify-between rounded-lg border border-border bg-background p-4"
-                    >
-                      <div>
-                        <p className="font-semibold">Quote #{quote.id}</p>
-                        <p className="text-sm text-muted-foreground">{quote.customer}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {quote.items} items • R{quote.total.toLocaleString()}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Submitted: {quote.submittedAt}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-accent text-accent-foreground hover:bg-accent/90"
-                          onClick={() => handleApproveQuote(quote.id)}
-                        >
-                          <CheckCircle className="mr-1 h-4 w-4" />
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleRejectQuote(quote.id)}
-                        >
-                          <XCircle className="mr-1 h-4 w-4" />
-                          Reject
-                        </Button>
-                      </div>
+          {/* Approvals Tab */}
+          <TabsContent value="approvals" className="space-y-4">
+            {loadingApprovals ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-accent" />
+              </div>
+            ) : pendingApprovals && pendingApprovals.length > 0 ? (
+              pendingApprovals.map((item) => (
+                <Card key={item.user.id} className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-lg">{item.user.name}</h3>
+                      <p className="text-sm text-muted-foreground">{item.user.email}</p>
+                      {item.profile && (
+                        <>
+                          <p className="text-sm mt-2">
+                            <span className="font-medium">Company:</span> {item.profile.company || "N/A"}
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-medium">Phone:</span> {item.profile.phone}
+                          </p>
+                          <p className="text-sm">
+                            <span className="font-medium">Address:</span> {item.profile.addressLine1}, {item.profile.city}, {item.profile.province}
+                          </p>
+                        </>
+                      )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </Card>
-          </TabsContent>
-
-          {/* Recent Orders Tab */}
-          <TabsContent value="orders">
-            <Card className="border-border bg-card p-6">
-              <h2 className="mb-6 text-xl font-bold">Recent Orders</h2>
-
-              <div className="space-y-4">
-                {RECENT_ORDERS.map(order => (
-                  <div
-                    key={order.id}
-                    className="flex items-center justify-between rounded-lg border border-border bg-background p-4"
-                  >
-                    <div>
-                      <p className="font-semibold">Order #{order.id}</p>
-                      <p className="text-sm text-muted-foreground">{order.customer}</p>
-                      <p className="text-sm text-muted-foreground">
-                        R{order.total.toLocaleString()} • {order.createdAt}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          order.status === "shipped"
-                            ? "bg-accent/20 text-accent"
-                            : "bg-yellow-500/20 text-yellow-500"
-                        }`}
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700"
+                        onClick={() => handleApproveUser(item.user.id)}
+                        disabled={approveMutation.isPending}
                       >
-                        {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                      </span>
-                      <Button size="sm" variant="outline">
-                        View Details
+                        {approveMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <CheckCircle className="h-4 w-4" />
+                        )}
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleRejectUser(item.user.id)}
+                        disabled={rejectMutation.isPending}
+                      >
+                        {rejectMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <XCircle className="h-4 w-4" />
+                        )}
+                        Reject
                       </Button>
                     </div>
                   </div>
-                ))}
+                </Card>
+              ))
+            ) : (
+              <Card className="p-12 text-center">
+                <CheckCircle className="mx-auto h-12 w-12 text-accent opacity-50 mb-4" />
+                <p className="text-muted-foreground">No pending approvals</p>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Quotes Tab */}
+          <TabsContent value="quotes" className="space-y-4">
+            {loadingQuotes ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-accent" />
               </div>
-            </Card>
+            ) : pendingQuotes && pendingQuotes.length > 0 ? (
+              pendingQuotes.map((quote) => (
+                <Card key={quote.id} className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-lg">Quote #{quote.id}</h3>
+                      <p className="text-sm text-muted-foreground">User ID: {quote.userId}</p>
+                      <div className="grid grid-cols-3 gap-4 mt-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">Subtotal</p>
+                          <p className="font-semibold">R{quote.subtotal}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Shipping</p>
+                          <p className="font-semibold">R{quote.shippingCost}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Total</p>
+                          <p className="font-semibold">R{quote.totalAmount}</p>
+                        </div>
+                      </div>
+                      {quote.adminNotes && (
+                        <p className="text-sm mt-2">
+                          <span className="font-medium">Notes:</span> {quote.adminNotes}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700"
+                        onClick={() => handleApproveQuote(quote.id)}
+                        disabled={approveQuoteMutation.isPending}
+                      >
+                        {approveQuoteMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <CheckCircle className="h-4 w-4" />
+                        )}
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleRejectQuote(quote.id)}
+                        disabled={rejectQuoteMutation.isPending}
+                      >
+                        {rejectQuoteMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <XCircle className="h-4 w-4" />
+                        )}
+                        Reject
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              ))
+            ) : (
+              <Card className="p-12 text-center">
+                <CheckCircle className="mx-auto h-12 w-12 text-accent opacity-50 mb-4" />
+                <p className="text-muted-foreground">No pending quotes</p>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
-      </main>
+      </div>
     </div>
   );
 }

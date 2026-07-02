@@ -5,11 +5,20 @@ import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
+import { notifyOwner } from "./_core/notification";
 
 // Define admin procedure
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
   if (ctx.user?.role !== "admin") {
     throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+  }
+  return next({ ctx });
+});
+
+// Define ambassador procedure
+const ambassadorProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  if (ctx.user?.role !== "ambassador") {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Ambassador access required" });
   }
   return next({ ctx });
 });
@@ -77,6 +86,12 @@ export const appRouter = router({
         await db.updateUserRole(ctx.user.id, "customer");
         await db.updateUserStatus(ctx.user.id, "pending");
 
+        // Notify admin of new registration
+        await notifyOwner({
+          title: "New Member Registration",
+          content: `${input.firstName} ${input.lastName} (${input.email}) has submitted a registration application and is awaiting approval.`,
+        });
+
         return {
           success: true,
           message: "Registration submitted. Awaiting admin approval.",
@@ -143,7 +158,11 @@ export const appRouter = router({
 
         await db.updateUserStatus(input.userId, "approved");
 
-        // TODO: Send approval email notification
+        // Notify owner of approval
+        await notifyOwner({
+          title: "Member Approved",
+          content: `${user.name} has been approved and can now access the platform.`,
+        });
 
         return { success: true, message: "User approved" };
       }),
@@ -158,9 +177,142 @@ export const appRouter = router({
 
         await db.updateUserStatus(input.userId, "rejected");
 
-        // TODO: Send rejection email notification
+        // Notify owner of rejection
+        await notifyOwner({
+          title: "Member Rejected",
+          content: `${user.name} registration has been rejected${input.reason ? `: ${input.reason}` : ""}.`,
+        });
 
         return { success: true, message: "User rejected" };
+      }),
+
+    getPendingQuotes: adminProcedure.query(async () => {
+      return await db.getPendingQuotes();
+    }),
+
+    approveQuote: adminProcedure
+      .input(z.object({ quoteId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.updateQuoteStatus(input.quoteId, "approved");
+
+        await notifyOwner({
+          title: "Quote Approved",
+          content: `Quote #${input.quoteId} has been approved and is awaiting payment.`,
+        });
+
+        return { success: true, message: "Quote approved" };
+      }),
+
+    rejectQuote: adminProcedure
+      .input(z.object({ quoteId: z.number(), reason: z.string().optional() }))
+      .mutation(async ({ input }) => {
+        await db.updateQuoteStatus(input.quoteId, "rejected");
+
+        await notifyOwner({
+          title: "Quote Rejected",
+          content: `Quote #${input.quoteId} has been rejected${input.reason ? `: ${input.reason}` : ""}.`,
+        });
+
+        return { success: true, message: "Quote rejected" };
+      }),
+
+    updateOrderStatus: adminProcedure
+      .input(z.object({ orderId: z.number(), status: z.string() }))
+      .mutation(async ({ input }) => {
+        await db.updateOrderStatus(input.orderId, input.status);
+        return { success: true, message: "Order status updated" };
+      }),
+  }),
+
+  // Quote functions
+  quote: router({
+    create: protectedProcedure
+      .input(
+        z.object({
+          items: z.array(z.object({
+            productId: z.number(),
+            quantity: z.number(),
+            unitPrice: z.number(),
+          })),
+          referralCode: z.string().optional(),
+          notes: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+
+        // Validate referral code if provided
+        if (input.referralCode) {
+          const ambassador = await db.getAmbassadorByReferralCode(input.referralCode);
+          if (!ambassador) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid referral code" });
+          }
+        }
+
+        await db.createQuote({
+          userId: ctx.user.id,
+          items: input.items,
+          referralCode: input.referralCode,
+          notes: input.notes,
+        });
+
+        return { success: true, message: "Quote submitted" };
+      }),
+
+    getMyQuotes: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return await db.getQuotesByUserId(ctx.user.id);
+    }),
+  }),
+
+  // Order functions
+  order: router({
+    getMyOrders: protectedProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return await db.getOrdersByUserId(ctx.user.id);
+    }),
+  }),
+
+  // Ambassador functions
+  ambassador: router({
+    getProfile: ambassadorProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+      return await db.getAmbassadorByUserId(ctx.user.id);
+    }),
+
+    getCommissions: ambassadorProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+
+      const ambassador = await db.getAmbassadorByUserId(ctx.user.id);
+      if (!ambassador) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Ambassador profile not found" });
+      }
+
+      return await db.getCommissionsByAmbassadorId(ambassador.id);
+    }),
+  }),
+
+  // Commission functions
+  commission: router({
+    getByAmbassador: ambassadorProcedure.query(async ({ ctx }) => {
+      if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+
+      const ambassador = await db.getAmbassadorByUserId(ctx.user.id);
+      if (!ambassador) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Ambassador profile not found" });
+      }
+
+      return await db.getCommissionsByAmbassadorId(ambassador.id);
+    }),
+
+    updateStatus: adminProcedure
+      .input(z.object({
+        commissionId: z.number(),
+        status: z.enum(["pending", "approved", "awaiting_payment", "paid", "cancelled"]),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateCommissionStatus(input.commissionId, input.status);
+        return { success: true, message: "Commission status updated" };
       }),
   }),
 });

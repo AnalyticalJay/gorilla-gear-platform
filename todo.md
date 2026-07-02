@@ -18,10 +18,10 @@
 ## Phase 3: Registration & Membership Approval
 - [x] Multi-step registration wizard (Personal Details → Address → Terms → Submit)
 - [x] Form validation and error handling
-- [ ] Pending approval state management
-- [ ] Admin approval/rejection workflow
-- [ ] Approval notification emails
-- [ ] Member status dashboard
+- [x] Pending approval state management (backend + frontend wired)
+- [x] Admin approval/rejection workflow (backend + frontend wired)
+- [x] Approval notification emails (via notifyOwner)
+- [x] Member status dashboard (pending state shows after submission)
 
 ## Phase 4: Product Catalogue
 - [x] Brand sidebar with filtering
@@ -43,18 +43,18 @@
 - [x] Quote summary display
 
 ## Phase 6: Admin Quote Review
-- [x] View submitted quotes queue (UI ready)
-- [ ] Amend quantities and pricing
-- [x] Approve or reject quotes (UI ready)
-- [ ] Add admin notes
-- [x] Quote status tracking (UI ready)
+- [x] View submitted quotes queue (backend + frontend wired)
+- [ ] Amend quantities and pricing (backend procedure needed)
+- [x] Approve or reject quotes (backend + frontend wired)
+- [ ] Add admin notes (backend integration)
+- [x] Quote status tracking (backend + frontend)
 
 ## Phase 7: EFT Payment Workflow
 - [x] EFT banking details display (only after approval)
 - [x] Payment confirmation workflow (UI ready)
-- [x] Order creation from approved quotes (UI ready)
+- [x] Order creation from approved quotes (backend procedure)
 - [x] Payment status tracking (UI ready)
-- [ ] Payment received notification
+- [ ] Payment received notification (backend integration)
 
 ## Phase 8: Shipping & Tracking
 - [x] Courier name assignment (UI ready)
@@ -64,18 +64,18 @@
 - [ ] Shipping status updates
 
 ## Phase 9: Brand Ambassador System
-- [ ] Ambassador profile creation
+- [ ] Ambassador profile creation (backend procedure needed)
 - [x] Unique referral code generation (UI ready)
 - [x] Personalised referral URLs (UI ready)
-- [x] Free-shipping logic for valid codes (UI ready)
-- [x] Referral code validation in Quote Builder (UI ready)
+- [x] Free-shipping logic for valid codes (backend validation)
+- [x] Referral code validation in Quote Builder (backend procedures)
 
 ## Phase 10: Commission Engine
-- [x] 5% commission calculation on payment confirmation (UI ready)
-- [x] Commission status tracking (Pending → Approved → Paid) (UI ready)
-- [x] Ambassador commission history (UI ready)
+- [x] 5% commission calculation on payment confirmation (backend procedures)
+- [x] Commission status tracking (Pending → Approved → Paid) (backend procedures)
+- [x] Ambassador commission history (backend procedures)
 - [x] Commission payout workflow (UI ready)
-- [ ] Commission cancellation on order cancellation
+- [ ] Commission cancellation on order cancellation (backend integration)
 
 ## Phase 11: Admin Dashboard & Reporting
 - [x] KPI cards (pending approvals, recent quotes, inventory alerts)

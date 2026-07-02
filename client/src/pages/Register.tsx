@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { ArrowRight, ArrowLeft, CheckCircle } from "lucide-react";
+import { ArrowRight, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
 
 type RegistrationStep = "personal" | "address" | "terms" | "submit" | "pending";
 
@@ -43,6 +43,8 @@ export default function Register() {
     ageConfirmed: false,
     termsAccepted: false,
   });
+
+  const registerMutation = trpc.user.register.useMutation();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -94,8 +96,20 @@ export default function Register() {
 
   const handleSubmit = async () => {
     try {
-      // TODO: Call registration API endpoint
-      // For now, just show pending state
+      await registerMutation.mutateAsync({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        company: formData.company || undefined,
+        addressLine1: formData.addressLine1,
+        addressLine2: formData.addressLine2 || undefined,
+        city: formData.city,
+        province: formData.province,
+        postalCode: formData.postalCode,
+        ageConfirmed: formData.ageConfirmed,
+        termsAccepted: formData.termsAccepted,
+      });
       setStep("pending");
       toast.success("Registration submitted! Awaiting admin approval.");
       setTimeout(() => navigate("/"), 3000);
@@ -118,315 +132,279 @@ export default function Register() {
       <nav className="border-b border-border bg-card">
         <div className="container flex items-center justify-between py-4">
           <div className="text-2xl font-bold text-accent">Gorilla Gear</div>
-          <Button variant="ghost" onClick={() => navigate("/")}>
-            Back to Home
+          <Button variant="ghost" asChild>
+            <a href="/">Back to Home</a>
           </Button>
         </div>
       </nav>
 
-      <main className="container py-12">
+      {/* Main Content */}
+      <div className="container py-12">
         <div className="mx-auto max-w-2xl">
           {/* Progress Indicator */}
           <div className="mb-8">
             <div className="flex items-center justify-between">
-              {["Personal", "Address", "Terms", "Confirm"].map((label, idx) => (
-                <div key={label} className="flex flex-col items-center">
-                  <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-full font-semibold ${
-                      idx + 1 <= stepNumber
-                        ? "bg-accent text-accent-foreground"
-                        : "bg-card border border-border text-muted-foreground"
-                    }`}
-                  >
-                    {idx + 1}
+              {[1, 2, 3, 4].map((num) => (
+                <div key={num} className="flex items-center">
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${
+                    num <= stepNumber ? "border-accent bg-accent text-accent-foreground" : "border-border"
+                  }`}>
+                    {num}
                   </div>
-                  <span className="mt-2 text-sm text-muted-foreground">{label}</span>
+                  {num < 4 && <div className={`h-1 w-12 mx-2 ${num < stepNumber ? "bg-accent" : "bg-border"}`} />}
                 </div>
               ))}
             </div>
           </div>
 
           {/* Form Card */}
-          <Card className="border-border bg-card p-8">
-            {step === "personal" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-bold">Personal Details</h2>
-                  <p className="mt-2 text-muted-foreground">Let's start with your basic information.</p>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <Label htmlFor="firstName">First Name *</Label>
-                    <Input
-                      id="firstName"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      placeholder="John"
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="lastName">Last Name *</Label>
-                    <Input
-                      id="lastName"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleInputChange}
-                      placeholder="Doe"
-                      className="mt-2"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    placeholder="john@example.com"
-                    className="mt-2"
-                  />
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <Label htmlFor="phone">Phone Number *</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="+27 123 456 7890"
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="company">Company Name</Label>
-                    <Input
-                      id="company"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleInputChange}
-                      placeholder="Your Company"
-                      className="mt-2"
-                    />
-                  </div>
-                </div>
+          <Card className="p-8">
+            {step === "pending" ? (
+              <div className="text-center py-12">
+                <CheckCircle className="mx-auto h-16 w-16 text-accent mb-4" />
+                <h2 className="text-2xl font-bold mb-2">Registration Submitted!</h2>
+                <p className="text-muted-foreground mb-4">
+                  Your application is pending admin approval. You'll be notified once approved.
+                </p>
+                <p className="text-sm text-muted-foreground">Redirecting to home...</p>
               </div>
-            )}
+            ) : (
+              <>
+                <h2 className="text-2xl font-bold mb-6">
+                  {step === "personal" && "Personal Details"}
+                  {step === "address" && "Address Information"}
+                  {step === "terms" && "Terms & Conditions"}
+                  {step === "submit" && "Review & Submit"}
+                </h2>
 
-            {step === "address" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-bold">Delivery Address</h2>
-                  <p className="mt-2 text-muted-foreground">Where should we deliver your orders?</p>
-                </div>
-
-                <div>
-                  <Label htmlFor="addressLine1">Address Line 1 *</Label>
-                  <Input
-                    id="addressLine1"
-                    name="addressLine1"
-                    value={formData.addressLine1}
-                    onChange={handleInputChange}
-                    placeholder="123 Main Street"
-                    className="mt-2"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="addressLine2">Address Line 2</Label>
-                  <Input
-                    id="addressLine2"
-                    name="addressLine2"
-                    value={formData.addressLine2}
-                    onChange={handleInputChange}
-                    placeholder="Suite 100"
-                    className="mt-2"
-                  />
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <Label htmlFor="city">City *</Label>
-                    <Input
-                      id="city"
-                      name="city"
-                      value={formData.city}
-                      onChange={handleInputChange}
-                      placeholder="Cape Town"
-                      className="mt-2"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="province">Province *</Label>
-                    <Input
-                      id="province"
-                      name="province"
-                      value={formData.province}
-                      onChange={handleInputChange}
-                      placeholder="Western Cape"
-                      className="mt-2"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="postalCode">Postal Code *</Label>
-                  <Input
-                    id="postalCode"
-                    name="postalCode"
-                    value={formData.postalCode}
-                    onChange={handleInputChange}
-                    placeholder="8000"
-                    className="mt-2"
-                  />
-                </div>
-              </div>
-            )}
-
-            {step === "terms" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-bold">Terms & Conditions</h2>
-                  <p className="mt-2 text-muted-foreground">Please review and accept our terms.</p>
-                </div>
-
-                <div className="space-y-4 rounded-lg border border-border bg-background p-4">
-                  <div className="max-h-48 overflow-y-auto text-sm text-muted-foreground">
-                    <p className="mb-4">
-                      By registering for Gorilla Gear Nutrition's Private Wholesale Performance Platform, you agree to:
-                    </p>
-                    <ul className="list-inside list-disc space-y-2">
-                      <li>You are 18 years or older</li>
-                      <li>You will use this platform only for legitimate wholesale purposes</li>
-                      <li>You agree to our privacy policy and data protection terms</li>
-                      <li>You understand that all pricing is confidential and member-only</li>
-                      <li>You agree to our order and payment terms</li>
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="ageConfirmed"
-                      name="ageConfirmed"
-                      checked={formData.ageConfirmed}
-                      onCheckedChange={(checked) =>
-                        setFormData(prev => ({ ...prev, ageConfirmed: checked as boolean }))
-                      }
-                    />
-                    <Label htmlFor="ageConfirmed" className="cursor-pointer">
-                      I confirm that I am 18 years or older
-                    </Label>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id="termsAccepted"
-                      name="termsAccepted"
-                      checked={formData.termsAccepted}
-                      onCheckedChange={(checked) =>
-                        setFormData(prev => ({ ...prev, termsAccepted: checked as boolean }))
-                      }
-                    />
-                    <Label htmlFor="termsAccepted" className="cursor-pointer">
-                      I accept the terms and conditions
-                    </Label>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {step === "submit" && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-bold">Review Your Information</h2>
-                  <p className="mt-2 text-muted-foreground">Please review before submitting.</p>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-lg border border-border bg-background p-4">
-                      <p className="text-sm text-muted-foreground">First Name</p>
-                      <p className="font-semibold">{formData.firstName}</p>
+                {/* Personal Details Step */}
+                {step === "personal" && (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="firstName">First Name *</Label>
+                        <Input
+                          id="firstName"
+                          name="firstName"
+                          value={formData.firstName}
+                          onChange={handleInputChange}
+                          placeholder="John"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="lastName">Last Name *</Label>
+                        <Input
+                          id="lastName"
+                          name="lastName"
+                          value={formData.lastName}
+                          onChange={handleInputChange}
+                          placeholder="Doe"
+                        />
+                      </div>
                     </div>
-                    <div className="rounded-lg border border-border bg-background p-4">
-                      <p className="text-sm text-muted-foreground">Last Name</p>
-                      <p className="font-semibold">{formData.lastName}</p>
+                    <div>
+                      <Label htmlFor="email">Email *</Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="john@example.com"
+                      />
                     </div>
-                    <div className="rounded-lg border border-border bg-background p-4">
-                      <p className="text-sm text-muted-foreground">Email</p>
-                      <p className="font-semibold">{formData.email}</p>
+                    <div>
+                      <Label htmlFor="phone">Phone *</Label>
+                      <Input
+                        id="phone"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="+27 123 456 7890"
+                      />
                     </div>
-                    <div className="rounded-lg border border-border bg-background p-4">
-                      <p className="text-sm text-muted-foreground">Phone</p>
-                      <p className="font-semibold">{formData.phone}</p>
+                    <div>
+                      <Label htmlFor="company">Company Name</Label>
+                      <Input
+                        id="company"
+                        name="company"
+                        value={formData.company}
+                        onChange={handleInputChange}
+                        placeholder="Your Company"
+                      />
                     </div>
                   </div>
+                )}
 
-                  <div className="rounded-lg border border-border bg-background p-4">
-                    <p className="text-sm text-muted-foreground">Address</p>
-                    <p className="font-semibold">
-                      {formData.addressLine1}, {formData.city}, {formData.province} {formData.postalCode}
+                {/* Address Step */}
+                {step === "address" && (
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="addressLine1">Street Address *</Label>
+                      <Input
+                        id="addressLine1"
+                        name="addressLine1"
+                        value={formData.addressLine1}
+                        onChange={handleInputChange}
+                        placeholder="123 Main Street"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="addressLine2">Apartment / Suite (Optional)</Label>
+                      <Input
+                        id="addressLine2"
+                        name="addressLine2"
+                        value={formData.addressLine2}
+                        onChange={handleInputChange}
+                        placeholder="Apt 4B"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="city">City *</Label>
+                        <Input
+                          id="city"
+                          name="city"
+                          value={formData.city}
+                          onChange={handleInputChange}
+                          placeholder="Johannesburg"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="province">Province *</Label>
+                        <Input
+                          id="province"
+                          name="province"
+                          value={formData.province}
+                          onChange={handleInputChange}
+                          placeholder="Gauteng"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="postalCode">Postal Code *</Label>
+                      <Input
+                        id="postalCode"
+                        name="postalCode"
+                        value={formData.postalCode}
+                        onChange={handleInputChange}
+                        placeholder="2000"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Terms Step */}
+                {step === "terms" && (
+                  <div className="space-y-4">
+                    <div className="bg-card border border-border p-4 rounded-lg max-h-64 overflow-y-auto">
+                      <h3 className="font-semibold mb-2">Terms & Conditions</h3>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        By registering, you agree to our wholesale terms and conditions. You must be at least 18 years old to use this platform.
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Your account will be reviewed by our team before approval. We reserve the right to reject applications that do not meet our criteria.
+                      </p>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="ageConfirmed"
+                        checked={formData.ageConfirmed}
+                        onCheckedChange={(checked) =>
+                          setFormData(prev => ({ ...prev, ageConfirmed: checked as boolean }))
+                        }
+                      />
+                      <Label htmlFor="ageConfirmed" className="cursor-pointer">
+                        I confirm I am at least 18 years old
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="termsAccepted"
+                        checked={formData.termsAccepted}
+                        onCheckedChange={(checked) =>
+                          setFormData(prev => ({ ...prev, termsAccepted: checked as boolean }))
+                        }
+                      />
+                      <Label htmlFor="termsAccepted" className="cursor-pointer">
+                        I accept the terms and conditions
+                      </Label>
+                    </div>
+                  </div>
+                )}
+
+                {/* Review Step */}
+                {step === "submit" && (
+                  <div className="space-y-4">
+                    <div className="bg-card border border-border p-4 rounded-lg space-y-3">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Name</p>
+                        <p className="font-semibold">{formData.firstName} {formData.lastName}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Email</p>
+                        <p className="font-semibold">{formData.email}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Company</p>
+                        <p className="font-semibold">{formData.company || "N/A"}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Address</p>
+                        <p className="font-semibold">
+                          {formData.addressLine1}, {formData.city}, {formData.province} {formData.postalCode}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Please review your information above. Click submit to complete your registration.
                     </p>
                   </div>
-                </div>
-              </div>
-            )}
+                )}
 
-            {step === "pending" && (
-              <div className="space-y-6 text-center">
-                <div className="flex justify-center">
-                  <CheckCircle className="h-16 w-16 text-accent" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold">Registration Submitted!</h2>
-                  <p className="mt-2 text-muted-foreground">
-                    Your account is pending admin approval. We'll notify you via email once approved.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            {step !== "pending" && (
-              <div className="mt-8 flex gap-4">
-                {step !== "personal" && (
-                  <Button variant="outline" onClick={handleBack}>
+                {/* Navigation Buttons */}
+                <div className="flex gap-4 mt-8">
+                  <Button
+                    variant="outline"
+                    onClick={handleBack}
+                    disabled={step === "personal"}
+                  >
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back
                   </Button>
-                )}
-                {step !== "submit" && (
-                  <Button
-                    className="ml-auto bg-accent text-accent-foreground hover:bg-accent/90"
-                    onClick={handleNext}
-                  >
-                    Next
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                )}
-                {step === "submit" && (
-                  <Button
-                    className="ml-auto bg-accent text-accent-foreground hover:bg-accent/90"
-                    onClick={handleSubmit}
-                  >
-                    Submit Registration
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                )}
-              </div>
+                  {step !== "submit" ? (
+                    <Button
+                      onClick={handleNext}
+                      className="ml-auto"
+                    >
+                      Next
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleSubmit}
+                      disabled={registerMutation.isPending}
+                      className="ml-auto"
+                    >
+                      {registerMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          Submit
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </>
+                      )}
+                    </Button>
+                  )}
+                </div>
+              </>
             )}
           </Card>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
