@@ -1,22 +1,36 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
+import { useQuoteCart } from '@/hooks/useQuoteCart';
 import { getLoginUrl } from '@/const';
 import {
   Menu,
   X,
   Star,
+  ShoppingCart,
 } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
+  const { getTotalItems } = useQuoteCart();
+  const [, setLocation] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
+  const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  useEffect(() => {
+    setCartCount(getTotalItems());
+    const interval = setInterval(() => {
+      setCartCount(getTotalItems());
+    }, 500);
+    return () => clearInterval(interval);
+  }, [getTotalItems]);
 
   const isMobile = windowWidth < 768;
   const isTablet = windowWidth < 1024;
@@ -102,6 +116,44 @@ export default function Landing() {
                   {link.label}
                 </a>
               ))}
+
+              {/* Cart Icon */}
+              {isAuthenticated && (
+                <button
+                  onClick={() => setLocation('/quote-request')}
+                  style={{
+                    position: 'relative',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '8px'
+                  }}
+                  title="View Quote Cart"
+                >
+                  <ShoppingCart size={20} color="#000000" />
+                  {cartCount > 0 && (
+                    <span style={{
+                      position: 'absolute',
+                      top: '-4px',
+                      right: '-4px',
+                      backgroundColor: '#000000',
+                      color: '#FFFFFF',
+                      borderRadius: '50%',
+                      width: '20px',
+                      height: '20px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '11px',
+                      fontWeight: 'bold'
+                    }}>
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              )}
               
               {/* Auth Buttons */}
               <div style={{ display: 'flex', gap: '8px' }}>
