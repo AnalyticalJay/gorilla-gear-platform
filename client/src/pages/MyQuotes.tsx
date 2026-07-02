@@ -419,7 +419,7 @@ export default function MyQuotes() {
             )}
 
             {/* Action Buttons */}
-            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               {selectedQuote.status === 'approved' && (
                 <button
                   style={{
@@ -440,6 +440,28 @@ export default function MyQuotes() {
                   Convert to Order
                 </button>
               )}
+              <button
+                onClick={() => {
+                  // Re-request quote by loading items back into cart
+                  setLocation('/quote-request');
+                }}
+                style={{
+                  padding: '10px 16px',
+                  background: '#FF4444',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }}
+              >
+                <Plus size={14} />
+                Re-request Quote
+              </button>
               <button
                 onClick={() => setSelectedQuote(null)}
                 style={{

@@ -12,7 +12,6 @@ export default function Catalogue() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
-
   // Fetch categories, brands, and products
   const { data: categories = [], isLoading: categoriesLoading } = trpc.catalogue.getCategories.useQuery();
   const { data: brands = [], isLoading: brandsLoading } = trpc.catalogue.getBrands.useQuery();
