@@ -10,6 +10,8 @@ import Register from "./pages/Register";
 import Catalogue from "./pages/Catalogue";
 import QuoteBuilder from "./pages/QuoteBuilder";
 import AdminDashboard from "./pages/AdminDashboard";
+import CustomerDashboard from "./pages/CustomerDashboard";
+import AmbassadorDashboard from "./pages/AmbassadorDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -21,6 +23,8 @@ function Router() {
       <Route path={"/catalogue"} component={Catalogue} />
       <Route path={"/quote-builder"} component={QuoteBuilder} />
       <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/my-orders"} component={CustomerDashboard} />
+      <Route path={"/ambassador"} component={AmbassadorDashboard} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

@@ -50,31 +50,31 @@
 - [x] Quote status tracking (UI ready)
 
 ## Phase 7: EFT Payment Workflow
-- [ ] EFT banking details display (only after approval)
-- [ ] Payment confirmation workflow
-- [ ] Order creation from approved quotes
-- [ ] Payment status tracking
+- [x] EFT banking details display (only after approval)
+- [x] Payment confirmation workflow (UI ready)
+- [x] Order creation from approved quotes (UI ready)
+- [x] Payment status tracking (UI ready)
 - [ ] Payment received notification
 
 ## Phase 8: Shipping & Tracking
-- [ ] Courier name assignment
-- [ ] Tracking number input
-- [ ] Order status timeline (Quote Submitted → Approved → Awaiting EFT → Payment Received → Packing → Shipped → Delivered)
-- [ ] Customer tracking dashboard
+- [x] Courier name assignment (UI ready)
+- [x] Tracking number input (UI ready)
+- [x] Order status timeline (Quote Submitted → Approved → Awaiting EFT → Payment Received → Packing → Shipped → Delivered)
+- [x] Customer tracking dashboard
 - [ ] Shipping status updates
 
 ## Phase 9: Brand Ambassador System
 - [ ] Ambassador profile creation
-- [ ] Unique referral code generation
-- [ ] Personalised referral URLs
-- [ ] Free-shipping logic for valid codes
-- [ ] Referral code validation in Quote Builder
+- [x] Unique referral code generation (UI ready)
+- [x] Personalised referral URLs (UI ready)
+- [x] Free-shipping logic for valid codes (UI ready)
+- [x] Referral code validation in Quote Builder (UI ready)
 
 ## Phase 10: Commission Engine
-- [ ] 5% commission calculation on payment confirmation
-- [ ] Commission status tracking (Pending → Approved → Paid)
-- [ ] Ambassador commission history
-- [ ] Commission payout workflow
+- [x] 5% commission calculation on payment confirmation (UI ready)
+- [x] Commission status tracking (Pending → Approved → Paid) (UI ready)
+- [x] Ambassador commission history (UI ready)
+- [x] Commission payout workflow (UI ready)
 - [ ] Commission cancellation on order cancellation
 
 ## Phase 11: Admin Dashboard & Reporting
