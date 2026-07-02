@@ -352,3 +352,74 @@ export async function updateCommissionStatus(commissionId: number, status: "pend
 
   await db.update(commissions).set({ status }).where(eq(commissions.id, commissionId));
 }
+
+// Quote amendment
+export async function updateQuote(quoteId: number, updates: {
+  subtotal?: string;
+  shippingCost?: string;
+  totalAmount?: string;
+  adminNotes?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(quotes).set(updates as any).where(eq(quotes.id, quoteId));
+}
+
+// Payment notification
+export async function updateOrderPaymentStatus(orderId: number, paymentStatus: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(orders).set({ paymentStatus } as any).where(eq(orders.id, orderId));
+}
+
+// Ambassador creation
+export async function promoteToAmbassador(userId: number, referralCode: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Update user role
+  await db.update(users).set({ role: "ambassador" }).where(eq(users.id, userId));
+
+  // Create ambassador profile
+  const result = await db.insert(ambassadors).values({
+    userId,
+    referralCode,
+    totalCommissionEarned: "0",
+    totalCommissionPaid: "0",
+  } as any);
+
+  return result;
+}
+
+// Shipping updates
+export async function updateOrderShipping(orderId: number, courierName: string, trackingNumber: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.update(orders).set({
+    courierName,
+    trackingNumber,
+    status: "shipped",
+  } as any).where(eq(orders.id, orderId));
+}
+
+// Commission cancellation
+export async function cancelCommissionOnOrderCancellation(orderId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Find commissions for this order
+  const orderCommissions = await db
+    .select()
+    .from(commissions)
+    .where(eq(commissions.orderId, orderId));
+
+  // Cancel all commissions
+  for (const commission of orderCommissions) {
+    await db.update(commissions)
+      .set({ status: "cancelled" })
+      .where(eq(commissions.id, commission.id));
+  }
+}

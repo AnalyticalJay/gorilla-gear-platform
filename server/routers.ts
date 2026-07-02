@@ -315,6 +315,90 @@ export const appRouter = router({
         return { success: true, message: "Commission status updated" };
       }),
   }),
+  quoteAmend: router({
+    amendQuote: adminProcedure
+      .input(z.object({
+        quoteId: z.number(),
+        subtotal: z.string().optional(),
+        shippingCost: z.string().optional(),
+        totalAmount: z.string().optional(),
+        adminNotes: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateQuote(input.quoteId, {
+          subtotal: input.subtotal,
+          shippingCost: input.shippingCost,
+          totalAmount: input.totalAmount,
+          adminNotes: input.adminNotes,
+        });
+        await notifyOwner({
+          title: "Quote Amended",
+          content: `Quote #${input.quoteId} has been amended with new totals.`,
+        });
+        return { success: true, message: "Quote amended" };
+      }),
+  }),
+  payment: router({
+    confirmPayment: protectedProcedure
+      .input(z.object({ orderId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await db.updateOrderPaymentStatus(input.orderId, "paid");
+        await notifyOwner({
+          title: "Payment Received",
+          content: `Payment received for Order #${input.orderId}.`,
+        });
+        return { success: true, message: "Payment confirmed" };
+      }),
+  }),
+  ambassadorMgmt: router({
+    promoteToAmbassador: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        referralCode: z.string().min(3),
+      }))
+      .mutation(async ({ input }) => {
+        const existingAmbassador = await db.getAmbassadorByUserId(input.userId);
+        if (existingAmbassador) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "User is already an ambassador" });
+        }
+        await db.promoteToAmbassador(input.userId, input.referralCode);
+        await notifyOwner({
+          title: "Ambassador Promoted",
+          content: `User #${input.userId} has been promoted to ambassador with code: ${input.referralCode}`,
+        });
+        return { success: true, message: "User promoted to ambassador" };
+      }),
+  }),
+  shipping: router({
+    assignCourier: adminProcedure
+      .input(z.object({
+        orderId: z.number(),
+        courierName: z.string(),
+        trackingNumber: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateOrderShipping(input.orderId, input.courierName, input.trackingNumber);
+        await notifyOwner({
+          title: "Shipment Assigned",
+          content: `Order #${input.orderId} assigned to ${input.courierName} with tracking #${input.trackingNumber}`,
+        });
+        return { success: true, message: "Courier assigned" };
+      }),
+  }),
+  orderMgmt: router({
+    cancelOrder: adminProcedure
+      .input(z.object({ orderId: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.updateOrderStatus(input.orderId, "cancelled");
+        await db.cancelCommissionOnOrderCancellation(input.orderId);
+        await notifyOwner({
+          title: "Order Cancelled",
+          content: `Order #${input.orderId} has been cancelled and all commissions reversed.`,
+        });
+        return { success: true, message: "Order cancelled and commissions reversed" };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

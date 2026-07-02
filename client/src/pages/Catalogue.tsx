@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -254,14 +254,8 @@ export default function Catalogue() {
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {paginatedProducts.map(product => (
                     <Card key={product.id} className="border-border bg-card overflow-hidden hover:shadow-lg transition-shadow">
-                      {/* Product Image */}
-                      <div className="aspect-square overflow-hidden bg-muted">
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
+                      {/* Product Image with Lazy Loading */}
+                      <LazyImage src={product.image} alt={product.name} />
 
                       {/* Product Info */}
                       <div className="p-4">
@@ -340,6 +334,57 @@ export default function Catalogue() {
           </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+// Lazy-loading image component
+function LazyImage({ src, alt }: { src: string; alt: string }) {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setImageSrc(src);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "50px" }
+    );
+
+    if (imgRef.current) {
+      observer.observe(imgRef.current);
+    }
+
+    return () => {
+      if (imgRef.current) {
+        observer.unobserve(imgRef.current);
+      }
+    };
+  }, [src]);
+
+  return (
+    <div
+      ref={imgRef}
+      className="aspect-square overflow-hidden bg-muted"
+    >
+      {imageSrc ? (
+        <img
+          src={imageSrc}
+          alt={alt}
+          className={`h-full w-full object-cover transition-opacity duration-300 ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+          onLoad={() => setIsLoaded(true)}
+        />
+      ) : (
+        <div className="h-full w-full bg-gradient-to-br from-muted to-muted-foreground/20 animate-pulse" />
+      )}
     </div>
   );
 }

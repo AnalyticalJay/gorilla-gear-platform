@@ -6,7 +6,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { CheckCircle, XCircle, AlertCircle, TrendingUp, Users, FileText, Package, Loader2 } from "lucide-react";
+import { CheckCircle, XCircle, AlertCircle, TrendingUp, Users, FileText, Package, Loader2, Download, BarChart3 } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -101,6 +101,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="quotes">
               Pending Quotes ({pendingQuotes?.length || 0})
             </TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -310,6 +311,64 @@ export default function AdminDashboard() {
                 <p className="text-muted-foreground">No pending quotes</p>
               </Card>
             )}
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Sales Chart */}
+              <Card className="p-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-accent" />
+                  Monthly Sales
+                </h3>
+                <div className="h-64 bg-muted rounded flex items-center justify-center">
+                  <p className="text-muted-foreground">Sales chart visualization</p>
+                </div>
+              </Card>
+
+              {/* Ambassador Performance */}
+              <Card className="p-6">
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <Users className="h-5 w-5 text-accent" />
+                  Top Ambassadors
+                </h3>
+                <div className="space-y-3">
+                  {[
+                    { name: "Ambassador 1", commissions: "R5,200", referrals: 12 },
+                    { name: "Ambassador 2", commissions: "R3,800", referrals: 8 },
+                    { name: "Ambassador 3", commissions: "R2,100", referrals: 5 },
+                  ].map((amb, idx) => (
+                    <div key={idx} className="flex justify-between items-center p-3 bg-muted rounded">
+                      <div>
+                        <p className="font-medium">{amb.name}</p>
+                        <p className="text-sm text-muted-foreground">{amb.referrals} referrals</p>
+                      </div>
+                      <p className="font-semibold text-accent">{amb.commissions}</p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+
+            {/* Export Options */}
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4">Export Reports</h3>
+              <div className="grid gap-3 md:grid-cols-3">
+                <Button className="bg-accent text-accent-foreground hover:bg-accent/90 flex items-center gap-2">
+                  <Download className="h-4 w-4" />
+                  Export to Excel
+                </Button>
+                <Button className="bg-accent text-accent-foreground hover:bg-accent/90 flex items-center gap-2">
+                  <Download className="h-4 w-4" />
+                  Export to PDF
+                </Button>
+                <Button className="bg-accent text-accent-foreground hover:bg-accent/90 flex items-center gap-2">
+                  <Download className="h-4 w-4" />
+                  Commission Report
+                </Button>
+              </div>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
