@@ -42,6 +42,7 @@ export default function AdminDashboard() {
   const menuItems = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'members', label: 'Members', icon: Users },
+    { id: 'quotes', label: 'Quotes', icon: ShoppingCart },
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
     { id: 'products', label: 'Products', icon: Package },
     { id: 'ambassadors', label: 'Ambassadors', icon: TrendingUp },
@@ -65,6 +66,8 @@ export default function AdminDashboard() {
         return <OrdersSection />;
       case 'products':
         return <ProductsSection />;
+      case 'quotes':
+        return <QuotesSection />;
       case 'ambassadors':
         return <AmbassadorsSection />;
       default:
@@ -956,6 +959,269 @@ function AmbassadorsSection() {
           Ambassadors management coming soon
         </p>
       </div>
+    </div>
+  );
+}
+
+
+// Quotes Section Component
+function QuotesSection() {
+  const { data: quotes, isLoading, error } = trpc.quote.getAll.useQuery();
+  const [selectedQuote, setSelectedQuote] = useState<any>(null);
+  const [filterStatus, setFilterStatus] = useState('all');
+  const updateStatusMutation = trpc.quote.updateStatus.useMutation();
+
+  const filteredQuotes = quotes?.filter((q: any) => 
+    filterStatus === 'all' ? true : q.status === filterStatus
+  ) || [];
+
+  const handleStatusChange = (quoteId: number, newStatus: string) => {
+    updateStatusMutation.mutate(
+      { quoteId, status: newStatus },
+      {
+        onSuccess: () => {
+          setSelectedQuote(null);
+        }
+      }
+    );
+  };
+
+  return (
+    <div>
+      <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px', color: '#000000' }}>
+        Quotes Management
+      </h2>
+
+      {/* Filter */}
+      <div style={{ marginBottom: '24px', display: 'flex', gap: '12px' }}>
+        <select 
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          style={{
+            padding: '8px 12px',
+            border: '1px solid #E0E0E0',
+            borderRadius: '6px',
+            fontSize: '14px',
+            background: '#FFFFFF'
+          }}
+        >
+          <option value="all">All Quotes</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      {/* Quotes Table */}
+      <div style={{
+        background: '#FFFFFF',
+        border: '1px solid #E0E0E0',
+        borderRadius: '8px',
+        overflow: 'hidden'
+      }}>
+        {isLoading ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#999999' }}>
+            Loading quotes...
+          </div>
+        ) : error ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#FF0000' }}>
+            Error loading quotes
+          </div>
+        ) : filteredQuotes.length === 0 ? (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#999999' }}>
+            No quotes found
+          </div>
+        ) : (
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ background: '#F5F5F5', borderBottom: '1px solid #E0E0E0' }}>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Quote ID</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Member</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Items</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Total (R)</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Status</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Date</th>
+                <th style={{ padding: '12px', textAlign: 'left', fontWeight: '700', fontSize: '13px', color: '#000000' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredQuotes.map((quote: any, idx: number) => (
+                <tr key={idx} style={{ borderBottom: '1px solid #E0E0E0' }}>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>#{quote.id}</td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>{quote.userId}</td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>{quote.items?.length || 0}</td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#000000' }}>R{quote.totalAmount?.toFixed(2) || '0.00'}</td>
+                  <td style={{ padding: '12px', fontSize: '13px' }}>
+                    <span style={{
+                      padding: '4px 8px',
+                      borderRadius: '4px',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      background: quote.status === 'pending' ? '#FFF3CD' : quote.status === 'approved' ? '#D4EDDA' : '#F8D7DA',
+                      color: quote.status === 'pending' ? '#856404' : quote.status === 'approved' ? '#155724' : '#721C24'
+                    }}>
+                      {quote.status?.toUpperCase() || 'PENDING'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px', fontSize: '13px', color: '#999999' }}>
+                    {new Date(quote.createdAt).toLocaleDateString()}
+                  </td>
+                  <td style={{ padding: '12px', fontSize: '13px' }}>
+                    <button
+                      onClick={() => setSelectedQuote(quote)}
+                      style={{
+                        padding: '6px 12px',
+                        background: '#000000',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        fontWeight: '600'
+                      }}
+                    >
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* Quote Details Modal */}
+      {selectedQuote && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#FFFFFF',
+            borderRadius: '8px',
+            padding: '24px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '80vh',
+            overflow: 'auto'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#000000', margin: 0 }}>
+                Quote #{selectedQuote.id}
+              </h3>
+              <button
+                onClick={() => setSelectedQuote(null)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '24px',
+                  cursor: 'pointer',
+                  color: '#999999'
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Quote Details */}
+            <div style={{ marginBottom: '16px' }}>
+              <p style={{ margin: '8px 0', fontSize: '13px', color: '#666666' }}>
+                <strong>Member ID:</strong> {selectedQuote.userId}
+              </p>
+              <p style={{ margin: '8px 0', fontSize: '13px', color: '#666666' }}>
+                <strong>Total Amount:</strong> R{selectedQuote.totalAmount?.toFixed(2) || '0.00'}
+              </p>
+              <p style={{ margin: '8px 0', fontSize: '13px', color: '#666666' }}>
+                <strong>Status:</strong> {selectedQuote.status?.toUpperCase() || 'PENDING'}
+              </p>
+              <p style={{ margin: '8px 0', fontSize: '13px', color: '#666666' }}>
+                <strong>Date:</strong> {new Date(selectedQuote.createdAt).toLocaleString()}
+              </p>
+              {selectedQuote.notes && (
+                <p style={{ margin: '8px 0', fontSize: '13px', color: '#666666' }}>
+                  <strong>Notes:</strong> {selectedQuote.notes}
+                </p>
+              )}
+            </div>
+
+            {/* Items List */}
+            <div style={{ marginBottom: '16px' }}>
+              <h4 style={{ fontSize: '14px', fontWeight: '700', color: '#000000', marginBottom: '8px' }}>Items</h4>
+              {selectedQuote.items?.map((item: any, idx: number) => (
+                <div key={idx} style={{ padding: '8px', background: '#F5F5F5', borderRadius: '4px', marginBottom: '8px', fontSize: '13px' }}>
+                  <p style={{ margin: '4px 0', color: '#000000' }}>
+                    <strong>{item.productName}</strong> x {item.quantity}
+                  </p>
+                  <p style={{ margin: '4px 0', color: '#666666' }}>
+                    R{item.price?.toFixed(2) || '0.00'} each = R{(item.quantity * item.price)?.toFixed(2) || '0.00'}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Action Buttons */}
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+              {selectedQuote.status !== 'approved' && (
+                <button
+                  onClick={() => handleStatusChange(selectedQuote.id, 'approved')}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#28A745',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    fontWeight: '600'
+                  }}
+                >
+                  Approve
+                </button>
+              )}
+              {selectedQuote.status !== 'rejected' && (
+                <button
+                  onClick={() => handleStatusChange(selectedQuote.id, 'rejected')}
+                  style={{
+                    padding: '8px 16px',
+                    background: '#DC3545',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    fontWeight: '600'
+                  }}
+                >
+                  Reject
+                </button>
+              )}
+              <button
+                onClick={() => setSelectedQuote(null)}
+                style={{
+                  padding: '8px 16px',
+                  background: '#6C757D',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                  fontWeight: '600'
+                }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

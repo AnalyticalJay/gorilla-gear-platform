@@ -219,6 +219,18 @@ export async function getPendingQuotes() {
   return result;
 }
 
+export async function getAllQuotes() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db
+    .select()
+    .from(quotes)
+    .limit(1000);
+
+  return result;
+}
+
 export async function updateQuoteStatus(quoteId: number, status: string) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");

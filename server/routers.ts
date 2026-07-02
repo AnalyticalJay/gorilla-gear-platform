@@ -263,6 +263,22 @@ export const appRouter = router({
       if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
       return await db.getQuotesByUserId(ctx.user.id);
     }),
+
+    getAll: adminProcedure.query(async () => {
+      return await db.getAllQuotes();
+    }),
+
+    updateStatus: adminProcedure
+      .input(
+        z.object({
+          quoteId: z.number(),
+          status: z.enum(['pending', 'approved', 'rejected']),
+        })
+      )
+      .mutation(async ({ input }) => {
+        await db.updateQuoteStatus(input.quoteId, input.status);
+        return { success: true, message: `Quote ${input.status}` };
+      }),
   }),
 
   // Order functions
