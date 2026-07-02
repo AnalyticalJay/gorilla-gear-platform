@@ -133,14 +133,11 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Right - Gorilla Image Placeholder */}
+          {/* Right - Gorilla Image */}
           <div className="hidden md:flex items-center justify-center relative h-96">
             <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-50" />
-            <div className="relative z-10 text-center">
-              <div className="text-8xl mb-4 animate-pulse">🦍</div>
-              <div className="text-3xl font-bold">GORILLA</div>
-              <div className="text-3xl font-bold">GEAR</div>
-              <div className="text-red-600 text-2xl font-bold">NUTRITION</div>
+            <div className="relative z-10">
+              <img src="/manus-storage/AOqU8XSNdlMf_72fd5b35.jpg" alt="Gorilla Lifting" className="h-96 object-cover rounded-lg shadow-2xl" />
             </div>
           </div>
         </div>
@@ -170,14 +167,14 @@ export default function Landing() {
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
             {[
-              { name: 'PROTEIN', icon: '💪' },
-              { name: 'PRE-WORKOUT', icon: '⚡' },
-              { name: 'CREATINE', icon: '💥' },
-              { name: 'ACCESSORIES', icon: '🎯' },
-              { name: 'WEIGHT GAINERS', icon: '📦' },
+              { name: 'PROTEIN', img: '/manus-storage/cis8gqmt0zYJ_740a22ae.png' },
+              { name: 'PRE-WORKOUT', img: '/manus-storage/VS8RfE2VnxYV_68c78b90.webp' },
+              { name: 'CREATINE', img: '/manus-storage/xXdpbK8KPJbp_2e0d0c71.jpg' },
+              { name: 'ACCESSORIES', img: '/manus-storage/rVf7WPIw3zBq_2812cd38.jpg' },
+              { name: 'WEIGHT GAINERS', img: '/manus-storage/cis8gqmt0zYJ_740a22ae.png' },
             ].map((cat, i) => (
               <div key={i} className="bg-white/5 border border-white/10 rounded-lg p-6 hover:border-red-600 transition cursor-pointer group">
-                <div className="text-4xl mb-4">{cat.icon}</div>
+                <img src={cat.img} alt={cat.name} className="h-32 w-full object-cover rounded mb-4" />
                 <p className="font-bold mb-2">{cat.name}</p>
                 <p className="text-red-600 text-sm font-semibold group-hover:text-red-500">View Products →</p>
               </div>
@@ -219,9 +216,9 @@ export default function Landing() {
       {/* Ambassador Program Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
-          {/* Left - Image Placeholder */}
+          {/* Left - Ambassador Image */}
           <div className="flex items-center justify-center">
-            <div className="text-8xl animate-bounce">💪</div>
+            <img src="/manus-storage/rVf7WPIw3zBq_2812cd38.jpg" alt="Ambassador" className="h-96 object-cover rounded-lg shadow-2xl" />
           </div>
 
           {/* Right Content */}
