@@ -19,7 +19,6 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Landing} />
       <Route path={"/register"} component={Register} />
-      <Route path={"/dashboard"} component={Home} />
       <Route path={"/catalogue"} component={Catalogue} />
       <Route path={"/quote-builder"} component={QuoteBuilder} />
       <Route path={"/admin"} component={AdminDashboard} />

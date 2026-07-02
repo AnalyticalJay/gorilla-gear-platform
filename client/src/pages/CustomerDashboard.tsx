@@ -150,7 +150,10 @@ Reference: ${customerData.payments[0]?.bankDetails.reference}
       <nav className="border-b border-border bg-card sticky top-0 z-40">
         <div className="container flex items-center justify-between py-4">
           <h1 className="text-2xl font-bold text-accent">My Dashboard</h1>
-          <Button variant="outline" onClick={() => logout()}>
+          <Button variant="outline" onClick={() => {
+            logout();
+            navigate("/");
+          }}>
             <LogOut className="w-4 h-4 mr-2" />
             Logout
           </Button>

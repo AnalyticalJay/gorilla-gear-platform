@@ -41,6 +41,12 @@ export default function AdminDashboard() {
   const { data: pendingApprovals, isLoading: loadingApprovals, refetch: refetchApprovals } = trpc.admin.getPendingApprovals.useQuery(undefined, { enabled: !authLoading });
   const { data: pendingQuotes, isLoading: loadingQuotes, refetch: refetchQuotes } = trpc.admin.getPendingQuotes.useQuery(undefined, { enabled: !authLoading });
 
+  const logoutMutation = trpc.auth.logout.useMutation({
+    onSuccess: () => {
+      navigate("/");
+    },
+  });
+
   const approveMutation = trpc.admin.approveUser.useMutation({
     onSuccess: () => {
       toast.success("User approved!");
@@ -140,7 +146,7 @@ export default function AdminDashboard() {
       <nav className="border-b border-border bg-card sticky top-0 z-40">
         <div className="container flex items-center justify-between py-4">
           <h1 className="text-2xl font-bold text-accent">Admin Dashboard</h1>
-          <Button variant="outline" onClick={() => navigate("/")}>
+          <Button variant="outline" onClick={() => logoutMutation.mutate()}>
             Logout
           </Button>
         </div>

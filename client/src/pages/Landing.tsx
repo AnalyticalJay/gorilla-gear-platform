@@ -20,21 +20,6 @@ import {
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
-  const [, navigate] = useLocation();
-
-  useEffect(() => {
-    if (isAuthenticated && user?.role === 'admin') {
-      navigate('/admin-dashboard');
-    } else if (isAuthenticated && user?.role === 'ambassador') {
-      navigate('/ambassador-dashboard');
-    } else if (isAuthenticated && user?.role === 'customer') {
-      navigate('/dashboard');
-    }
-  }, [isAuthenticated, user, navigate]);
-
-  if (isAuthenticated) {
-    return null;
-  }
 
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
@@ -55,12 +40,34 @@ export default function Landing() {
           </div>
 
           <div className="flex items-center gap-4">
-            <a href={getLoginUrl()} className="px-4 py-2 border border-white/30 rounded text-sm font-semibold hover:border-white transition">
-              LOGIN
-            </a>
-            <a href="/register" className="px-4 py-2 bg-red-600 rounded text-sm font-semibold hover:bg-red-700 transition">
-              APPLY NOW
-            </a>
+            {isAuthenticated ? (
+              <>
+                {user?.role === 'admin' && (
+                  <a href="/admin-dashboard" className="px-4 py-2 border border-white/30 rounded text-sm font-semibold hover:border-white transition">
+                    ADMIN DASHBOARD
+                  </a>
+                )}
+                {user?.role === 'ambassador' && (
+                  <a href="/ambassador-dashboard" className="px-4 py-2 border border-white/30 rounded text-sm font-semibold hover:border-white transition">
+                    AMBASSADOR DASHBOARD
+                  </a>
+                )}
+                {user?.role === 'customer' && (
+                  <a href="/dashboard" className="px-4 py-2 border border-white/30 rounded text-sm font-semibold hover:border-white transition">
+                    MY DASHBOARD
+                  </a>
+                )}
+              </>
+            ) : (
+              <>
+                <a href={getLoginUrl()} className="px-4 py-2 border border-white/30 rounded text-sm font-semibold hover:border-white transition">
+                  LOGIN
+                </a>
+                <a href="/register" className="px-4 py-2 bg-red-600 rounded text-sm font-semibold hover:bg-red-700 transition">
+                  APPLY NOW
+                </a>
+              </>
+            )}
           </div>
         </div>
       </nav>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -97,11 +98,16 @@ const REFERRALS = [
 ];
 
 export default function AmbassadorDashboard() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
   const [, navigate] = useLocation();
 
-  if (!isAuthenticated) {
-    navigate("/");
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/");
+    }
+  }, [user, authLoading, navigate]);
+
+  if (!user) {
     return null;
   }
 
@@ -123,7 +129,10 @@ export default function AmbassadorDashboard() {
           <div className="text-2xl font-bold text-accent">Gorilla Gear Ambassador</div>
           <div className="flex items-center gap-4">
             <span className="text-sm text-muted-foreground">{user?.email}</span>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => {
+              logout();
+              navigate("/");
+            }}>
               Logout
             </Button>
           </div>
