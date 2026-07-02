@@ -184,16 +184,28 @@ export default function Landing() {
                       }}>AMBASSADOR</a>
                     )}
                     {user?.role === 'customer' && user?.role !== undefined && (
-                      <a href="/dashboard" style={{
-                        padding: '8px 16px',
-                        border: '1.5px solid #000000',
-                        borderRadius: '4px',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                        textDecoration: 'none',
-                        color: '#000000',
-                        letterSpacing: '0.5px'
-                      }}>DASHBOARD</a>
+                      <>
+                        <a href="/my-quotes" style={{
+                          padding: '8px 16px',
+                          border: '1.5px solid #000000',
+                          borderRadius: '4px',
+                          fontSize: '12px',
+                          fontWeight: '600',
+                          textDecoration: 'none',
+                          color: '#000000',
+                          letterSpacing: '0.5px'
+                        }}>MY QUOTES</a>
+                        <a href="/dashboard" style={{
+                          padding: '8px 16px',
+                          border: '1.5px solid #000000',
+                          borderRadius: '4px',
+                          fontSize: '12px',
+                          fontWeight: '600',
+                          textDecoration: 'none',
+                          color: '#000000',
+                          letterSpacing: '0.5px'
+                        }}>DASHBOARD</a>
+                      </>
                     )}
                   </>
                 ) : (
