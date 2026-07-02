@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { useLocation } from 'wouter';
+import { useState } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { getLoginUrl } from '@/const';
 import {
@@ -21,156 +20,271 @@ export default function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      {/* FIXED NAVIGATION - COMPACT */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black border-b border-white/10 h-16 flex items-center">
-        <div className="w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <div style={{ background: '#111111', color: '#FFFFFF' }}>
+      {/* FIXED NAVIGATION */}
+      <nav style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 50,
+        background: 'rgba(17, 17, 17, 0.95)',
+        backdropFilter: 'blur(10px)',
+        borderBottom: '1px solid rgba(51, 51, 51, 0.5)',
+        height: '64px',
+        display: 'flex',
+        alignItems: 'center'
+      }}>
+        <div style={{
+          width: '100%',
+          padding: '0 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          maxWidth: '1280px',
+          margin: '0 auto'
+        }}>
           {/* Left Nav */}
-          <div className="hidden md:flex items-center gap-8 flex-1">
-            <a href="#home" className="text-xs font-bold hover:text-red-600 transition">HOME</a>
-            <a href="#products" className="text-xs font-bold hover:text-red-600 transition">PRODUCTS</a>
-            <a href="#brands" className="text-xs font-bold hover:text-red-600 transition">BRANDS</a>
+          <div style={{ display: 'flex', gap: '32px', flex: 1 }}>
+            <a href="#home" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>HOME</a>
+            <a href="#products" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>PRODUCTS</a>
+            <a href="#brands" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>BRANDS</a>
           </div>
 
-          {/* Center Logo - SMALL */}
-          <div className="flex-1 flex justify-center">
-            <div className="h-8 w-24 bg-gradient-to-r from-red-600 to-red-700 rounded flex items-center justify-center font-black text-white text-xs">
+          {/* Center Logo */}
+          <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+            <div style={{
+              height: '32px',
+              width: '96px',
+              background: 'linear-gradient(to right, #7CFF00, #6BFF00)',
+              borderRadius: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 'bold',
+              fontSize: '12px',
+              color: '#111111'
+            }}>
               GG
             </div>
           </div>
 
           {/* Right Nav */}
-          <div className="hidden md:flex items-center gap-8 flex-1 justify-end">
-            <a href="#ambassador" className="text-xs font-bold hover:text-red-600 transition">AMBASSADOR</a>
-            <a href="#why" className="text-xs font-bold hover:text-red-600 transition">WHY US</a>
-            <a href="#contact" className="text-xs font-bold hover:text-red-600 transition">CONTACT</a>
+          <div style={{ display: 'flex', gap: '32px', flex: 1, justifyContent: 'flex-end' }}>
+            <a href="#ambassador" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>AMBASSADOR</a>
+            <a href="#why" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>WHY US</a>
+            <a href="#contact" style={{ fontSize: '12px', fontWeight: 'bold', textDecoration: 'none', color: '#FFFFFF' }}>CONTACT</a>
           </div>
 
           {/* Auth Buttons */}
-          <div className="hidden md:flex items-center gap-2 ml-8">
+          <div style={{ display: 'flex', gap: '8px', marginLeft: '32px' }}>
             {isAuthenticated ? (
               <>
                 {user?.role === 'admin' && (
-                  <a href="/admin-dashboard" className="px-2 py-1 border border-red-600 rounded text-xs font-bold hover:bg-red-600/10">ADMIN</a>
+                  <a href="/admin-dashboard" style={{
+                    padding: '4px 8px',
+                    border: '1px solid #7CFF00',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>ADMIN</a>
                 )}
                 {user?.role === 'ambassador' && (
-                  <a href="/ambassador-dashboard" className="px-2 py-1 border border-red-600 rounded text-xs font-bold hover:bg-red-600/10">AMBASSADOR</a>
+                  <a href="/ambassador-dashboard" style={{
+                    padding: '4px 8px',
+                    border: '1px solid #7CFF00',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>AMBASSADOR</a>
                 )}
                 {user?.role === 'customer' && (
-                  <a href="/dashboard" className="px-2 py-1 border border-red-600 rounded text-xs font-bold hover:bg-red-600/10">DASHBOARD</a>
+                  <a href="/dashboard" style={{
+                    padding: '4px 8px',
+                    border: '1px solid #7CFF00',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>DASHBOARD</a>
                 )}
               </>
             ) : (
               <>
-                <a href={getLoginUrl()} className="px-2 py-1 border border-white/30 rounded text-xs font-bold hover:border-white">LOGIN</a>
-                <a href="/register" className="px-2 py-1 bg-red-600 rounded text-xs font-bold hover:bg-red-700">REGISTER</a>
+                <a href={getLoginUrl()} style={{
+                  padding: '4px 8px',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  textDecoration: 'none',
+                  color: '#FFFFFF'
+                }}>LOGIN</a>
+                <a href="/register" style={{
+                  padding: '4px 8px',
+                  background: '#7CFF00',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  textDecoration: 'none',
+                  color: '#111111'
+                }}>REGISTER</a>
               </>
             )}
           </div>
 
           {/* Mobile Menu Button */}
-          <button className="md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} style={{
+            display: 'none',
+            background: 'none',
+            border: 'none',
+            color: '#FFFFFF',
+            cursor: 'pointer'
+          }}>
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="absolute top-16 left-0 right-0 bg-black border-b border-white/10 md:hidden">
-            <div className="px-4 py-3 space-y-2">
-              <a href="#home" className="block text-xs font-bold hover:text-red-600">HOME</a>
-              <a href="#products" className="block text-xs font-bold hover:text-red-600">PRODUCTS</a>
-              <a href="#brands" className="block text-xs font-bold hover:text-red-600">BRANDS</a>
-              <a href="#ambassador" className="block text-xs font-bold hover:text-red-600">AMBASSADOR</a>
-              <a href="#why" className="block text-xs font-bold hover:text-red-600">WHY US</a>
-              <a href="#contact" className="block text-xs font-bold hover:text-red-600">CONTACT</a>
-              <div className="flex gap-2 pt-2 border-t border-white/10">
-                {isAuthenticated ? (
-                  <>
-                    {user?.role === 'customer' && (
-                      <a href="/dashboard" className="flex-1 px-2 py-1 border border-red-600 rounded text-xs font-bold text-center hover:bg-red-600/10">DASHBOARD</a>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <a href={getLoginUrl()} className="flex-1 px-2 py-1 border border-white/30 rounded text-xs font-bold text-center hover:border-white">LOGIN</a>
-                    <a href="/register" className="flex-1 px-2 py-1 bg-red-600 rounded text-xs font-bold text-center hover:bg-red-700">REGISTER</a>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </nav>
 
-      {/* MAIN CONTENT - STARTS BELOW NAV */}
-      <main className="pt-16">
+      {/* MAIN CONTENT */}
+      <main style={{ paddingTop: '64px' }}>
         {/* HERO SECTION */}
-        <section id="home" className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-red-600/10 to-black">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <section id="home" style={{
+          padding: '48px 16px',
+          background: 'linear-gradient(to bottom, rgba(124, 255, 0, 0.05), transparent)'
+        }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '32px',
+              alignItems: 'center'
+            }}>
               {/* Left Content */}
-              <div className="space-y-4">
-                <p className="text-red-600 font-bold text-xs tracking-widest">PREMIUM SUPPLEMENTS • UNMATCHED PERFORMANCE</p>
-                <h1 className="text-4xl md:text-5xl font-black leading-tight">
-                  FUEL YOUR <span className="text-red-600">POTENTIAL</span>
+              <div>
+                <p style={{ color: '#7CFF00', fontWeight: 'bold', fontSize: '12px', letterSpacing: '1px', marginBottom: '16px' }}>
+                  PREMIUM SUPPLEMENTS • UNMATCHED PERFORMANCE
+                </p>
+                <h1 style={{ fontSize: '48px', fontWeight: 'bold', marginBottom: '16px' }}>
+                  FUEL YOUR <span style={{ color: '#7CFF00' }}>POTENTIAL</span>
                 </h1>
-                <h2 className="text-2xl md:text-3xl font-black text-red-600">BUILT TO PERFORM</h2>
-                <p className="text-sm text-gray-300 leading-relaxed">
+                <h2 style={{ fontSize: '32px', fontWeight: 'bold', color: '#7CFF00', marginBottom: '16px' }}>
+                  BUILT TO PERFORM
+                </h2>
+                <p style={{ fontSize: '16px', color: '#A9A9A9', marginBottom: '24px', lineHeight: '1.6' }}>
                   High-quality performance nutrition for dedicated athletes and fitness enthusiasts. Exclusive wholesale pricing for approved members.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <a href="/register" className="px-6 py-2 bg-red-600 rounded font-bold text-sm text-white hover:bg-red-700 transition text-center">
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <a href="/register" style={{
+                    padding: '12px 24px',
+                    background: '#7CFF00',
+                    color: '#111111',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                    borderRadius: '8px',
+                    textDecoration: 'none',
+                    textAlign: 'center'
+                  }}>
                     APPLY FOR MEMBERSHIP
                   </a>
-                  <a href="#products" className="px-6 py-2 border-2 border-red-600 rounded font-bold text-sm text-white hover:bg-red-600/10 transition text-center">
+                  <a href="#products" style={{
+                    padding: '12px 24px',
+                    border: '2px solid #7CFF00',
+                    color: '#FFFFFF',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                    borderRadius: '8px',
+                    textDecoration: 'none',
+                    textAlign: 'center'
+                  }}>
                     BROWSE PRODUCTS
                   </a>
                 </div>
               </div>
 
               {/* Right Image Placeholder */}
-              <div className="relative h-64 md:h-80 bg-gradient-to-br from-red-600/20 to-red-600/5 rounded-lg border border-red-600/30 flex items-center justify-center">
-                <div className="text-center">
-                  <Shield className="w-16 h-16 text-red-600/50 mx-auto mb-2" />
-                  <p className="text-gray-400 text-sm">Premium Athlete Image</p>
+              <div style={{
+                height: '320px',
+                background: 'linear-gradient(135deg, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
+                borderRadius: '12px',
+                border: '1px solid rgba(124, 255, 0, 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <div style={{ textAlign: 'center' }}>
+                  <Shield size={64} style={{ color: 'rgba(124, 255, 0, 0.3)', margin: '0 auto 8px' }} />
+                  <p style={{ color: '#A9A9A9', fontSize: '14px' }}>Premium Athlete Image</p>
                 </div>
               </div>
             </div>
 
             {/* Feature Pills */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
-              <div className="bg-white/5 backdrop-blur border border-white/10 rounded p-3 hover:border-red-600/50 transition">
-                <Shield className="w-4 h-4 text-red-600 mb-1" />
-                <p className="font-bold text-xs">EXCLUSIVE ACCESS</p>
-                <p className="text-xs text-gray-400">For approved members</p>
-              </div>
-              <div className="bg-white/5 backdrop-blur border border-white/10 rounded p-3 hover:border-red-600/50 transition">
-                <Award className="w-4 h-4 text-red-600 mb-1" />
-                <p className="font-bold text-xs">PREMIUM QUALITY</p>
-                <p className="text-xs text-gray-400">Trusted global brands</p>
-              </div>
-              <div className="bg-white/5 backdrop-blur border border-white/10 rounded p-3 hover:border-red-600/50 transition">
-                <Truck className="w-4 h-4 text-red-600 mb-1" />
-                <p className="font-bold text-xs">FAST DELIVERY</p>
-                <p className="text-xs text-gray-400">Nationwide shipping</p>
-              </div>
-              <div className="bg-white/5 backdrop-blur border border-white/10 rounded p-3 hover:border-red-600/50 transition">
-                <Headphones className="w-4 h-4 text-red-600 mb-1" />
-                <p className="font-bold text-xs">DEDICATED SUPPORT</p>
-                <p className="text-xs text-gray-400">Expert assistance</p>
-              </div>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '12px',
+              marginTop: '32px'
+            }}>
+              {[
+                { icon: Shield, title: 'EXCLUSIVE ACCESS', desc: 'For approved members' },
+                { icon: Award, title: 'PREMIUM QUALITY', desc: 'Trusted global brands' },
+                { icon: Truck, title: 'FAST DELIVERY', desc: 'Nationwide shipping' },
+                { icon: Headphones, title: 'DEDICATED SUPPORT', desc: 'Expert assistance' }
+              ].map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div key={idx} style={{
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    backdropFilter: 'blur(10px)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    transition: 'all 200ms'
+                  }}>
+                    <Icon size={16} style={{ color: '#7CFF00', marginBottom: '8px' }} />
+                    <p style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '4px' }}>{item.title}</p>
+                    <p style={{ fontSize: '12px', color: '#A9A9A9' }}>{item.desc}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* TRUSTED BRANDS */}
-        <section id="brands" className="py-10 px-4 sm:px-6 lg:px-8 bg-white/5 border-y border-white/10">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-2xl font-black text-center mb-6">TRUSTED PREMIUM BRANDS</h2>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 items-center justify-items-center">
+        <section id="brands" style={{
+          padding: '40px 16px',
+          background: 'rgba(255, 255, 255, 0.05)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+        }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 'bold', textAlign: 'center', marginBottom: '24px' }}>
+              TRUSTED PREMIUM BRANDS
+            </h2>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, 1fr)',
+              gap: '16px'
+            }}>
               {['ON', 'MUSASHI', 'MK', 'DYMATIZE', 'CELLUCOR'].map((brand, idx) => (
-                <div key={idx} className="h-8 w-20 bg-gradient-to-r from-gray-700 to-gray-800 rounded flex items-center justify-center text-xs font-bold text-gray-400 hover:text-red-600 transition">
+                <div key={idx} style={{
+                  height: '32px',
+                  background: 'linear-gradient(135deg, #333333, #222222)',
+                  borderRadius: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  color: '#A9A9A9'
+                }}>
                   {brand}
                 </div>
               ))}
@@ -179,34 +293,73 @@ export default function Landing() {
         </section>
 
         {/* PRODUCT CATEGORIES */}
-        <section id="products" className="py-12 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-black text-center mb-2">SHOP TOP CATEGORIES</h2>
-            <div className="w-12 h-1 bg-red-600 mx-auto mb-8" />
+        <section id="products" style={{ padding: '48px 16px' }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '8px' }}>
+              SHOP TOP CATEGORIES
+            </h2>
+            <div style={{
+              width: '48px',
+              height: '4px',
+              background: '#7CFF00',
+              margin: '0 auto 32px'
+            }} />
             
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, 1fr)',
+              gap: '16px'
+            }}>
               {[
                 { name: 'PROTEIN', count: '24 Products' },
                 { name: 'PRE-WORKOUT', count: '18 Products' },
                 { name: 'CREATINE', count: '12 Products' },
                 { name: 'ACCESSORIES', count: '32 Products' },
-                { name: 'WEIGHT GAINERS', count: '15 Products' },
+                { name: 'WEIGHT GAINERS', count: '15 Products' }
               ].map((cat, idx) => (
-                <div key={idx} className="group cursor-pointer">
-                  <div className="relative h-40 rounded overflow-hidden mb-2 bg-gradient-to-br from-red-600/20 to-red-600/5 border border-red-600/30 flex items-center justify-center group-hover:border-red-600 transition">
-                    <p className="text-gray-400 text-xs">{cat.name}</p>
+                <div key={idx}>
+                  <div style={{
+                    height: '160px',
+                    background: 'linear-gradient(135deg, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(124, 255, 0, 0.3)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: '8px',
+                    fontSize: '12px',
+                    color: '#A9A9A9'
+                  }}>
+                    {cat.name}
                   </div>
-                  <h3 className="font-black text-xs mb-1">{cat.name}</h3>
-                  <p className="text-xs text-gray-400 mb-1">{cat.count}</p>
-                  <a href="/catalogue" className="text-red-600 font-bold text-xs hover:text-red-500 flex items-center gap-1">
-                    View <ArrowRight className="w-3 h-3" />
+                  <h3 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '4px' }}>{cat.name}</h3>
+                  <p style={{ fontSize: '12px', color: '#A9A9A9', marginBottom: '8px' }}>{cat.count}</p>
+                  <a href="/catalogue" style={{
+                    color: '#7CFF00',
+                    fontWeight: 'bold',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}>
+                    View <ArrowRight size={12} />
                   </a>
                 </div>
               ))}
             </div>
 
-            <div className="text-center mt-8">
-              <a href="/catalogue" className="px-6 py-2 border-2 border-red-600 rounded font-bold text-sm text-white hover:bg-red-600 transition inline-block">
+            <div style={{ textAlign: 'center', marginTop: '32px' }}>
+              <a href="/catalogue" style={{
+                padding: '12px 24px',
+                border: '2px solid #7CFF00',
+                color: '#FFFFFF',
+                fontWeight: 'bold',
+                fontSize: '14px',
+                borderRadius: '8px',
+                textDecoration: 'none',
+                display: 'inline-block'
+              }}>
                 VIEW ALL PRODUCTS
               </a>
             </div>
@@ -214,28 +367,39 @@ export default function Landing() {
         </section>
 
         {/* HOW IT WORKS */}
-        <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white/5 border-y border-white/10">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-black text-center mb-8">HOW IT WORKS</h2>
+        <section style={{
+          padding: '48px 16px',
+          background: 'rgba(255, 255, 255, 0.05)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+        }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '32px' }}>
+              HOW IT WORKS
+            </h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '16px'
+            }}>
               {[
                 { step: '01', title: 'APPLY', desc: 'Complete our membership application form' },
                 { step: '02', title: 'VERIFY', desc: 'We verify your business details' },
                 { step: '03', title: 'APPROVE', desc: 'Get instant access to wholesale pricing' },
-                { step: '04', title: 'SHOP', desc: 'Browse and order from our catalogue' },
+                { step: '04', title: 'SHOP', desc: 'Browse and order from our catalogue' }
               ].map((item, idx) => (
-                <div key={idx} className="relative">
-                  <div className="bg-white/5 border border-white/10 rounded p-4 hover:border-red-600/50 transition">
-                    <div className="text-2xl font-black text-red-600 mb-2">{item.step}</div>
-                    <h3 className="font-black text-sm mb-1">{item.title}</h3>
-                    <p className="text-gray-400 text-xs">{item.desc}</p>
+                <div key={idx} style={{
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '8px',
+                  padding: '16px'
+                }}>
+                  <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#7CFF00', marginBottom: '8px' }}>
+                    {item.step}
                   </div>
-                  {idx < 3 && (
-                    <div className="hidden md:block absolute top-1/2 -right-2 transform -translate-y-1/2">
-                      <ArrowRight className="w-5 h-5 text-red-600" />
-                    </div>
-                  )}
+                  <h3 style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '8px' }}>{item.title}</h3>
+                  <p style={{ fontSize: '12px', color: '#A9A9A9' }}>{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -243,25 +407,31 @@ export default function Landing() {
         </section>
 
         {/* WHY CHOOSE US */}
-        <section id="why" className="py-12 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-black text-center mb-8">WHY CHOOSE GORILLA GEAR NUTRITION?</h2>
+        <section id="why" style={{ padding: '48px 16px' }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '32px' }}>
+              WHY CHOOSE GORILLA GEAR NUTRITION?
+            </h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '16px'
+            }}>
               {[
                 { icon: Shield, title: 'EXCLUSIVE ACCESS', desc: 'Wholesale pricing for approved members only' },
                 { icon: Award, title: 'PREMIUM QUALITY', desc: '100% authentic products from leading brands' },
                 { icon: Truck, title: 'FAST DELIVERY', desc: 'Reliable nationwide delivery to your doorstep' },
-                { icon: Headphones, title: 'DEDICATED SUPPORT', desc: 'Expert team here to support your success' },
+                { icon: Headphones, title: 'DEDICATED SUPPORT', desc: 'Expert team here to support your success' }
               ].map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <div key={idx} className="text-center">
-                    <div className="flex justify-center mb-2">
-                      <Icon className="w-8 h-8 text-red-600" />
+                  <div key={idx} style={{ textAlign: 'center' }}>
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+                      <Icon size={32} style={{ color: '#7CFF00' }} />
                     </div>
-                    <h3 className="font-black text-sm mb-1">{item.title}</h3>
-                    <p className="text-gray-400 text-xs">{item.desc}</p>
+                    <h3 style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '8px' }}>{item.title}</h3>
+                    <p style={{ fontSize: '12px', color: '#A9A9A9' }}>{item.desc}</p>
                   </div>
                 );
               })}
@@ -270,55 +440,101 @@ export default function Landing() {
         </section>
 
         {/* AMBASSADOR PROGRAM */}
-        <section id="ambassador" className="py-12 px-4 sm:px-6 lg:px-8 bg-white/5 border-y border-white/10">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <section id="ambassador" style={{
+          padding: '48px 16px',
+          background: 'rgba(255, 255, 255, 0.05)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+        }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '32px',
+              alignItems: 'center'
+            }}>
               {/* Left Image Placeholder */}
-              <div className="relative h-64 md:h-80 bg-gradient-to-br from-red-600/20 to-red-600/5 rounded-lg border border-red-600/30 flex items-center justify-center">
-                <div className="text-center">
-                  <TrendingUp className="w-16 h-16 text-red-600/50 mx-auto mb-2" />
-                  <p className="text-gray-400 text-sm">Ambassador Image</p>
+              <div style={{
+                height: '320px',
+                background: 'linear-gradient(135deg, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
+                borderRadius: '12px',
+                border: '1px solid rgba(124, 255, 0, 0.3)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <div style={{ textAlign: 'center' }}>
+                  <TrendingUp size={64} style={{ color: 'rgba(124, 255, 0, 0.3)', margin: '0 auto 8px' }} />
+                  <p style={{ color: '#A9A9A9', fontSize: '14px' }}>Ambassador Image</p>
                 </div>
               </div>
 
               {/* Right Content */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <p className="text-red-600 font-bold text-xs tracking-widest">EARN • INSPIRE • GROW</p>
-                  <h2 className="text-3xl font-black">JOIN OUR AMBASSADOR PROGRAM</h2>
-                </div>
-                <p className="text-sm text-gray-300 leading-relaxed">
+              <div>
+                <p style={{ color: '#7CFF00', fontWeight: 'bold', fontSize: '12px', letterSpacing: '1px', marginBottom: '8px' }}>
+                  EARN • INSPIRE • GROW
+                </p>
+                <h2 style={{ fontSize: '32px', fontWeight: 'bold', marginBottom: '16px' }}>
+                  JOIN OUR AMBASSADOR PROGRAM
+                </h2>
+                <p style={{ fontSize: '14px', color: '#A9A9A9', marginBottom: '16px', lineHeight: '1.6' }}>
                   Partner with Gorilla Gear Nutrition and earn 5% commission on every successful referral. It's our way of rewarding your influence.
                 </p>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-white/5 border border-white/10 rounded p-2">
-                    <div className="text-xl font-black text-red-600 mb-1">5%</div>
-                    <p className="text-xs font-bold">COMMISSION</p>
-                    <p className="text-xs text-gray-400">On every sale</p>
-                  </div>
-                  <div className="bg-white/5 border border-white/10 rounded p-2">
-                    <Link2 className="w-4 h-4 text-red-600 mb-1" />
-                    <p className="text-xs font-bold">UNIQUE LINK</p>
-                    <p className="text-xs text-gray-400">Share your code</p>
-                  </div>
-                  <div className="bg-white/5 border border-white/10 rounded p-2">
-                    <Gift className="w-4 h-4 text-red-600 mb-1" />
-                    <p className="text-xs font-bold">FREE SHIPPING</p>
-                    <p className="text-xs text-gray-400">For referrals</p>
-                  </div>
-                  <div className="bg-white/5 border border-white/10 rounded p-2">
-                    <TrendingUp className="w-4 h-4 text-red-600 mb-1" />
-                    <p className="text-xs font-bold">REAL-TIME TRACKING</p>
-                    <p className="text-xs text-gray-400">Monitor earnings</p>
-                  </div>
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '8px',
+                  marginBottom: '16px'
+                }}>
+                  {[
+                    { icon: null, title: '5%', subtitle: 'COMMISSION', desc: 'On every sale' },
+                    { icon: Link2, title: 'UNIQUE LINK', subtitle: '', desc: 'Share your code' },
+                    { icon: Gift, title: 'FREE SHIPPING', subtitle: '', desc: 'For referrals' },
+                    { icon: TrendingUp, title: 'REAL-TIME TRACKING', subtitle: '', desc: 'Monitor earnings' }
+                  ].map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                      <div key={idx} style={{
+                        background: 'rgba(255, 255, 255, 0.05)',
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: '8px',
+                        padding: '8px'
+                      }}>
+                        {Icon && <Icon size={16} style={{ color: '#7CFF00', marginBottom: '4px' }} />}
+                        <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#7CFF00', marginBottom: '4px' }}>
+                          {item.title}
+                        </div>
+                        <p style={{ fontSize: '11px', fontWeight: 'bold' }}>{item.subtitle}</p>
+                        <p style={{ fontSize: '11px', color: '#A9A9A9' }}>{item.desc}</p>
+                      </div>
+                    );
+                  })}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <a href="/register" className="px-6 py-2 bg-red-600 rounded font-bold text-sm text-white hover:bg-red-700 transition text-center">
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <a href="/register" style={{
+                    padding: '12px 24px',
+                    background: '#7CFF00',
+                    color: '#111111',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                    borderRadius: '8px',
+                    textDecoration: 'none',
+                    textAlign: 'center'
+                  }}>
                     APPLY NOW
                   </a>
-                  <a href="#" className="px-6 py-2 border-2 border-red-600 rounded font-bold text-sm text-white hover:bg-red-600/10 transition text-center">
+                  <a href="#" style={{
+                    padding: '12px 24px',
+                    border: '2px solid #7CFF00',
+                    color: '#FFFFFF',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                    borderRadius: '8px',
+                    textDecoration: 'none',
+                    textAlign: 'center'
+                  }}>
                     LEARN MORE
                   </a>
                 </div>
@@ -328,26 +544,39 @@ export default function Landing() {
         </section>
 
         {/* TESTIMONIALS */}
-        <section className="py-12 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-3xl font-black text-center mb-8">WHAT OUR MEMBERS SAY</h2>
+        <section style={{ padding: '48px 16px' }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <h2 style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'center', marginBottom: '32px' }}>
+              WHAT OUR MEMBERS SAY
+            </h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '16px'
+            }}>
               {[
                 { name: 'John Smith', role: 'Fitness Coach', text: 'Best wholesale supplier in the industry. Quality products and exceptional service.' },
                 { name: 'Sarah Johnson', role: 'Gym Owner', text: 'The ambassador program has been a game-changer for our business. Highly recommended!' },
-                { name: 'Mike Davis', role: 'Personal Trainer', text: 'Reliable, professional, and always going the extra mile for their customers.' },
+                { name: 'Mike Davis', role: 'Personal Trainer', text: 'Reliable, professional, and always going the extra mile for their customers.' }
               ].map((testimonial, idx) => (
-                <div key={idx} className="bg-white/5 border border-white/10 rounded p-4 hover:border-red-600/50 transition">
-                  <div className="flex gap-1 mb-2">
+                <div key={idx} style={{
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '8px',
+                  padding: '16px'
+                }}>
+                  <div style={{ display: 'flex', gap: '4px', marginBottom: '8px' }}>
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3 h-3 fill-red-600 text-red-600" />
+                      <Star key={i} size={12} style={{ fill: '#7CFF00', color: '#7CFF00' }} />
                     ))}
                   </div>
-                  <p className="text-gray-300 mb-2 italic text-xs">"{testimonial.text}"</p>
+                  <p style={{ fontSize: '12px', color: '#A9A9A9', marginBottom: '8px', fontStyle: 'italic' }}>
+                    "{testimonial.text}"
+                  </p>
                   <div>
-                    <p className="font-bold text-xs">{testimonial.name}</p>
-                    <p className="text-xs text-gray-400">{testimonial.role}</p>
+                    <p style={{ fontWeight: 'bold', fontSize: '12px' }}>{testimonial.name}</p>
+                    <p style={{ fontSize: '11px', color: '#A9A9A9' }}>{testimonial.role}</p>
                   </div>
                 </div>
               ))}
@@ -356,55 +585,146 @@ export default function Landing() {
         </section>
 
         {/* CTA SECTION */}
-        <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-red-600/20 to-red-600/5 border-y border-red-600/30">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-black mb-2">READY TO FUEL YOUR POTENTIAL?</h2>
-            <p className="text-sm text-gray-300 mb-4">Join thousands of satisfied members enjoying exclusive wholesale pricing and premium products.</p>
-            <a href="/register" className="px-6 py-2 bg-red-600 rounded font-bold text-sm text-white hover:bg-red-700 transition inline-block">
+        <section style={{
+          padding: '48px 16px',
+          background: 'linear-gradient(to right, rgba(124, 255, 0, 0.1), rgba(124, 255, 0, 0.05))',
+          borderTop: '1px solid rgba(124, 255, 0, 0.3)',
+          borderBottom: '1px solid rgba(124, 255, 0, 0.3)'
+        }}>
+          <div style={{ maxWidth: '1024px', margin: '0 auto', textAlign: 'center' }}>
+            <h2 style={{ fontSize: '32px', fontWeight: 'bold', marginBottom: '8px' }}>
+              READY TO FUEL YOUR POTENTIAL?
+            </h2>
+            <p style={{ fontSize: '14px', color: '#A9A9A9', marginBottom: '16px' }}>
+              Join thousands of satisfied members enjoying exclusive wholesale pricing and premium products.
+            </p>
+            <a href="/register" style={{
+              padding: '12px 24px',
+              background: '#7CFF00',
+              color: '#111111',
+              fontWeight: 'bold',
+              fontSize: '14px',
+              borderRadius: '8px',
+              textDecoration: 'none',
+              display: 'inline-block'
+            }}>
               GET STARTED TODAY
             </a>
           </div>
         </section>
 
         {/* FOOTER */}
-        <footer className="bg-black/50 border-t border-white/10 py-8 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+        <footer style={{
+          background: 'rgba(0, 0, 0, 0.5)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+          padding: '32px 16px'
+        }}>
+          <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '16px',
+              marginBottom: '16px'
+            }}>
               <div>
-                <div className="h-6 w-16 bg-gradient-to-r from-red-600 to-red-700 rounded flex items-center justify-center font-black text-white text-xs mb-2">
+                <div style={{
+                  height: '24px',
+                  width: '64px',
+                  background: 'linear-gradient(to right, #7CFF00, #6BFF00)',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 'bold',
+                  fontSize: '10px',
+                  color: '#111111',
+                  marginBottom: '8px'
+                }}>
                   GG
                 </div>
-                <p className="text-xs text-gray-400">Premium performance nutrition for dedicated athletes and fitness enthusiasts.</p>
+                <p style={{ fontSize: '12px', color: '#A9A9A9' }}>
+                  Premium performance nutrition for dedicated athletes and fitness enthusiasts.
+                </p>
               </div>
               <div>
-                <h4 className="font-bold text-xs mb-2">QUICK LINKS</h4>
-                <ul className="space-y-1 text-xs text-gray-400">
-                  <li><a href="#" className="hover:text-red-600 transition">About Us</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition">Products</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition">Brands</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition">Contact</a></li>
+                <h4 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '8px' }}>QUICK LINKS</h4>
+                <ul style={{ listStyle: 'none' }}>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>About Us</a></li>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Products</a></li>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Brands</a></li>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Contact</a></li>
                 </ul>
               </div>
               <div>
-                <h4 className="font-bold text-xs mb-2">SUPPORT</h4>
-                <ul className="space-y-1 text-xs text-gray-400">
-                  <li><a href="#" className="hover:text-red-600 transition">FAQs</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition">Shipping Info</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition">Returns</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition">Terms & Conditions</a></li>
+                <h4 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '8px' }}>SUPPORT</h4>
+                <ul style={{ listStyle: 'none' }}>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>FAQs</a></li>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Shipping Info</a></li>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Returns</a></li>
+                  <li><a href="#" style={{ fontSize: '12px', color: '#A9A9A9', textDecoration: 'none' }}>Terms & Conditions</a></li>
                 </ul>
               </div>
               <div>
-                <h4 className="font-bold text-xs mb-2">FOLLOW US</h4>
-                <div className="flex gap-2">
-                  <a href="#" className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-600 transition text-xs">f</a>
-                  <a href="#" className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-600 transition text-xs">𝕏</a>
-                  <a href="#" className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-600 transition text-xs">📷</a>
-                  <a href="#" className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-600 transition text-xs">▶</a>
+                <h4 style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '8px' }}>FOLLOW US</h4>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <a href="#" style={{
+                    width: '24px',
+                    height: '24px',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>f</a>
+                  <a href="#" style={{
+                    width: '24px',
+                    height: '24px',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>𝕏</a>
+                  <a href="#" style={{
+                    width: '24px',
+                    height: '24px',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>📷</a>
+                  <a href="#" style={{
+                    width: '24px',
+                    height: '24px',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                    textDecoration: 'none',
+                    color: '#FFFFFF'
+                  }}>▶</a>
                 </div>
               </div>
             </div>
-            <div className="border-t border-white/10 pt-4 text-center text-xs text-gray-400">
+            <div style={{
+              borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+              paddingTop: '16px',
+              textAlign: 'center',
+              fontSize: '12px',
+              color: '#A9A9A9'
+            }}>
               <p>&copy; 2026 Gorilla Gear Nutrition. All rights reserved. | Powered by Strength. Backed by Quality.</p>
             </div>
           </div>
