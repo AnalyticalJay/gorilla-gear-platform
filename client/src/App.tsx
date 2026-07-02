@@ -7,6 +7,9 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 import Register from "./pages/Register";
+import Catalogue from "./pages/Catalogue";
+import QuoteBuilder from "./pages/QuoteBuilder";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -15,6 +18,9 @@ function Router() {
       <Route path={"/"} component={Landing} />
       <Route path={"/register"} component={Register} />
       <Route path={"/dashboard"} component={Home} />
+      <Route path={"/catalogue"} component={Catalogue} />
+      <Route path={"/quote-builder"} component={QuoteBuilder} />
+      <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

@@ -24,30 +24,30 @@
 - [ ] Member status dashboard
 
 ## Phase 4: Product Catalogue
-- [ ] Brand sidebar with filtering
-- [ ] Category filters
-- [ ] Search functionality
-- [ ] Product cards with image gallery
-- [ ] Specifications and dosage display
-- [ ] Stock status indicators
-- [ ] Pagination
+- [x] Brand sidebar with filtering
+- [x] Category filters
+- [x] Search functionality
+- [x] Product cards with image gallery
+- [x] Specifications and dosage display
+- [x] Stock status indicators
+- [x] Pagination
 - [ ] Lazy-load product images
 
 ## Phase 5: Quote Builder
-- [ ] Add products to quote
-- [ ] Quantity adjustment
-- [ ] Referral code field
-- [ ] Notes section
-- [ ] Save draft quotes
-- [ ] Submit quote requests
-- [ ] Quote summary display
+- [x] Add products to quote
+- [x] Quantity adjustment
+- [x] Referral code field
+- [x] Notes section
+- [x] Save draft quotes (UI ready)
+- [x] Submit quote requests (UI ready)
+- [x] Quote summary display
 
 ## Phase 6: Admin Quote Review
-- [ ] View submitted quotes queue
+- [x] View submitted quotes queue (UI ready)
 - [ ] Amend quantities and pricing
-- [ ] Approve or reject quotes
+- [x] Approve or reject quotes (UI ready)
 - [ ] Add admin notes
-- [ ] Quote status tracking
+- [x] Quote status tracking (UI ready)
 
 ## Phase 7: EFT Payment Workflow
 - [ ] EFT banking details display (only after approval)
