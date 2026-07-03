@@ -476,6 +476,7 @@ function MembersSection() {
                 <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '700', color: '#000000', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Email</th>
                 <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '700', color: '#000000', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Status</th>
                 <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '700', color: '#000000', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Joined</th>
+                <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '700', color: '#000000', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -545,6 +546,43 @@ function MembersSection() {
                   }}>
                     {isMobile && <span style={{ fontWeight: '700', color: '#999999' }}>Joined</span>}
                     {member.joined}
+                  </td>
+                  <td style={{
+                    padding: isMobile ? '0' : '16px',
+                    fontSize: '13px',
+                    display: isMobile ? 'flex' : 'table-cell',
+                    justifyContent: isMobile ? 'space-between' : 'flex-start',
+                    alignItems: isMobile ? 'center' : 'auto',
+                    gap: '8px'
+                  }}>
+                    {member.status === 'Pending' && (
+                      <>
+                        <button style={{
+                          padding: '6px 12px',
+                          background: '#2E7D32',
+                          color: '#FFFFFF',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontSize: '11px',
+                          fontWeight: '600',
+                          cursor: 'pointer'
+                        }}>
+                          Approve
+                        </button>
+                        <button style={{
+                          padding: '6px 12px',
+                          background: '#C62828',
+                          color: '#FFFFFF',
+                          border: 'none',
+                          borderRadius: '4px',
+                          fontSize: '11px',
+                          fontWeight: '600',
+                          cursor: 'pointer'
+                        }}>
+                          Reject
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}

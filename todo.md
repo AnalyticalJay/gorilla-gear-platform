@@ -114,3 +114,12 @@
 - [x] Add design system animations (fadeInUp, fadeInScale, slideInRight) (added to index.css)
 - [x] Verify responsive design on mobile/tablet/desktop (responsive utilities in index.css)
 - [x] Test accessibility (keyboard nav, screen readers, contrast) (accessibility features in index.css)
+
+
+## Phase 6: Member Registration & Approval
+- [ ] Multi-step registration form (Personal Details, Address, Terms)
+- [ ] Form validation and state management
+- [ ] Backend registration submission endpoint
+- [ ] Admin Members approval section with status management
+- [ ] Email notifications for registration and approval
+- [ ] End-to-end workflow testing
