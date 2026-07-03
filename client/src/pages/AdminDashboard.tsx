@@ -585,6 +585,8 @@ function ProductsSection() {
   const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
@@ -664,6 +666,15 @@ function ProductsSection() {
     const matchesBrand = !selectedBrand || p.brandId === selectedBrand;
     return matchesSearch && matchesBrand;
   });
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedBrand]);
 
   return (
     <div>
@@ -890,7 +901,7 @@ function ProductsSection() {
               </tr>
             </thead>
             <tbody>
-              {filteredProducts.map((product: any, idx: number) => (
+              {paginatedProducts.map((product: any, idx: number) => (
                 <tr key={product.id} style={{ borderBottom: '1px solid #E0E0E0' }}>
                   <td style={{ padding: '12px', color: '#000000' }}>{product.name}</td>
                   <td style={{ padding: '12px', color: '#666666' }}>{product.sku}</td>
@@ -935,6 +946,56 @@ function ProductsSection() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Pagination Controls */}
+      {filteredProducts.length > itemsPerPage && (
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: '12px',
+          marginTop: '24px',
+          padding: '16px',
+          backgroundColor: '#F5F5F5',
+          borderRadius: '8px'
+        }}>
+          <button
+            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+            disabled={currentPage === 1}
+            style={{
+              padding: '8px 12px',
+              backgroundColor: currentPage === 1 ? '#E0E0E0' : '#000000',
+              color: currentPage === 1 ? '#999999' : '#FFFFFF',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+              fontSize: '14px',
+              fontWeight: '600'
+            }}
+          >
+            Previous
+          </button>
+          <span style={{ fontSize: '14px', color: '#000000', fontWeight: '600' }}>
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+            disabled={currentPage === totalPages}
+            style={{
+              padding: '8px 12px',
+              backgroundColor: currentPage === totalPages ? '#E0E0E0' : '#000000',
+              color: currentPage === totalPages ? '#999999' : '#FFFFFF',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+              fontSize: '14px',
+              fontWeight: '600'
+            }}
+          >
+            Next
+          </button>
         </div>
       )}
 
