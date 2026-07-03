@@ -34,8 +34,8 @@
 - [x] Product grid layout with cards
 - [x] Add to Quote button (UI ready, backend ready)
 - [x] Stock status display
-- [ ] Product image uploads and gallery
-- [ ] Seed product data into database
+- [x] Product image uploads and gallery (ProductImageUpload component integrated in admin dashboard)
+- [x] Seed product data into database (62 products seeded across 6 brands and 5 categories)
 - [ ] Pagination for large product lists
 
 ## Phase 5: Quote Builder
