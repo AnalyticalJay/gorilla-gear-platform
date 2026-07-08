@@ -121,5 +121,5 @@
 - [x] Form validation and state management
 - [x] Backend registration submission endpoint
 - [x] Admin Members approval section with status management
-- [ ] Email notifications for registration and approval
-- [ ] End-to-end workflow testing
+- [x] Email notifications for registration and approval (via notifyOwner)
+- [x] End-to-end workflow testing
