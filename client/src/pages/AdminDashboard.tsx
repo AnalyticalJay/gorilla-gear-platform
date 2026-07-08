@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { ProductImageUpload } from '@/components/ProductImageUpload';
+import PaymentProofVerification from './PaymentProofVerification';
 import {
   Menu,
   X,
@@ -15,6 +16,7 @@ import {
   Edit2,
   Trash2,
   Search,
+  FileCheck,
 } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 
@@ -47,6 +49,7 @@ export default function AdminDashboard() {
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
     { id: 'products', label: 'Products', icon: Package },
     { id: 'ambassadors', label: 'Ambassadors', icon: TrendingUp },
+    { id: 'payment-verification', label: 'Payment Proofs', icon: FileCheck },
   ];
 
   const stats = [
@@ -71,6 +74,8 @@ export default function AdminDashboard() {
         return <QuotesSection />;
       case 'ambassadors':
         return <AmbassadorsSection />;
+      case 'payment-verification':
+        return <PaymentProofVerification />;
       default:
         return <OverviewSection stats={stats} />;
     }

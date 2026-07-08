@@ -130,3 +130,11 @@
 - [x] Display uploaded file with preview and remove option
 - [x] Backend endpoint to store payment proof in S3
 - [x] Link payment proof to order record in database
+
+## Phase 8: Admin Payment Proof Verification
+- [x] Add payment proof fields to database schema (proofFileKey, proofFileUrl, proofFileName, proofMimeType, proofVerified, proofVerifiedAt, proofVerifiedBy)
+- [x] Create PaymentProofVerification component with pending/verified tabs
+- [x] Add view/download/verify buttons for each proof
+- [x] Implement proof preview modal (PDF and image support)
+- [x] Add admin procedures (getPendingProofs, getVerifiedProofs, verifyProof)
+- [x] Integrate with AdminDashboard as new tab

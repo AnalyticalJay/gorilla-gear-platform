@@ -371,7 +371,9 @@ export const appRouter = router({
             const base64Data = input.proofFileBase64.split(',')[1] || input.proofFileBase64;
             const buffer = Buffer.from(base64Data, 'base64');
             const fileKey = `payments/order-${input.orderId}/${input.proofFileName}`;
-            const { url } = await storagePut(fileKey, buffer, 'application/octet-stream');
+            const { url, key } = await storagePut(fileKey, buffer, 'application/octet-stream');
+            const mimeType = input.proofFileName.endsWith('.pdf') ? 'application/pdf' : 'image/*';
+            await db.updatePaymentProof(input.orderId, key, url, input.proofFileName, mimeType);
             console.log(`Payment proof stored at: ${url}`);
           } catch (error) {
             console.error('Error storing payment proof:', error);
@@ -383,6 +385,25 @@ export const appRouter = router({
           content: `Payment received for Order #${input.orderId}.`,
         });
         return { success: true, message: "Payment confirmed" };
+      }),
+    getPendingProofs: adminProcedure
+      .query(async () => {
+        return await db.getPendingPaymentProofs();
+      }),
+    getVerifiedProofs: adminProcedure
+      .query(async () => {
+        return await db.getPaymentProofsByStatus(true);
+      }),
+    verifyProof: adminProcedure
+      .input(z.object({ orderId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        await db.verifyPaymentProof(input.orderId, ctx.user.id);
+        await notifyOwner({
+          title: "Payment Verified",
+          content: `Payment proof for Order #${input.orderId} has been verified.`,
+        });
+        return { success: true, message: "Payment proof verified" };
       }),
   }),
   ambassadorMgmt: router({

@@ -15,6 +15,13 @@
       "when": 1782982431278,
       "tag": "0001_minor_korg",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1783509010146,
+      "tag": "0002_salty_ikaris",
+      "breakpoints": true
     }
   ]
 }

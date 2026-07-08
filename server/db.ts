@@ -585,3 +585,77 @@ export async function updateProductImageOrder(imageId: number, sortOrder: number
     .where(eq(productImages.id, imageId));
 }
 
+
+
+// Payment proof management
+export async function updatePaymentProof(
+  orderId: number,
+  proofFileKey: string,
+  proofFileUrl: string,
+  proofFileName: string,
+  proofMimeType: string
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  await db.update(payments).set({
+    proofFileKey,
+    proofFileUrl,
+    proofFileName,
+    proofMimeType,
+  } as any).where(eq(payments.orderId, orderId));
+}
+
+export async function verifyPaymentProof(orderId: number, verifiedBy: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  await db.update(payments).set({
+    proofVerified: true,
+    proofVerifiedAt: new Date(),
+    proofVerifiedBy: verifiedBy,
+  } as any).where(eq(payments.orderId, orderId));
+}
+
+export async function getPendingPaymentProofs() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments, orders, users } = await import("../drizzle/schema");
+  const { eq, and, isNull } = await import("drizzle-orm");
+  
+  return await db.select({
+    payment: payments,
+    order: orders,
+    customer: users,
+  }).from(payments)
+    .leftJoin(orders, eq(payments.orderId, orders.id))
+    .leftJoin(users, eq(orders.userId, users.id))
+    .where(and(
+      eq(payments.proofVerified, false),
+      isNull(payments.proofFileKey)
+    )) as any;
+}
+
+export async function getPaymentProofsByStatus(verified: boolean) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments, orders, users } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  return await db.select({
+    payment: payments,
+    order: orders,
+    customer: users,
+  }).from(payments)
+    .leftJoin(orders, eq(payments.orderId, orders.id))
+    .leftJoin(users, eq(orders.userId, users.id))
+    .where(eq(payments.proofVerified, verified)) as any;
+}
