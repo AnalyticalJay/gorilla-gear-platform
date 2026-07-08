@@ -123,3 +123,10 @@
 - [x] Admin Members approval section with status management
 - [x] Email notifications for registration and approval (via notifyOwner)
 - [x] End-to-end workflow testing
+
+## Phase 7: Payment Proof Upload
+- [x] Add file upload UI to PaymentDetails form
+- [x] Validate file type (PDF, JPEG, PNG, GIF) and size (max 10MB)
+- [x] Display uploaded file with preview and remove option
+- [x] Backend endpoint to store payment proof in S3
+- [x] Link payment proof to order record in database

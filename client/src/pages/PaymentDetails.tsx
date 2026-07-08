@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
-import { ArrowLeft, Copy, Check } from 'lucide-react';
+import { ArrowLeft, Copy, Check, Upload, X } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 
 export default function PaymentDetails() {
@@ -10,6 +10,8 @@ export default function PaymentDetails() {
   const [paymentDate, setPaymentDate] = useState('');
   const [amount, setAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const confirmPaymentMutation = trpc.payment.confirmPayment.useMutation();
 
@@ -28,26 +30,61 @@ export default function PaymentDetails() {
     setTimeout(() => setCopiedField(null), 2000);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      if (file.size > maxSize) {
+        alert('File size must be less than 10MB');
+        return;
+      }
+      const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif'];
+      if (!allowedTypes.includes(file.type)) {
+        alert('Please upload a PDF or image file (JPEG, PNG, GIF)');
+        return;
+      }
+      setProofFile(file);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setProofFile(null);
+    setUploadProgress(0);
+  };
+
   const handleSubmitPayment = async () => {
     if (!referenceNumber || !paymentDate || !amount) {
       alert('Please fill in all payment details');
       return;
     }
+    if (!proofFile) {
+      alert('Please upload proof of payment');
+      return;
+    }
 
     setSubmitting(true);
     try {
-      confirmPaymentMutation.mutate(
-        { orderId: 1 },
-        {
-          onSuccess: () => {
-            alert('Payment confirmed! Your order will be processed shortly.');
-            setLocation('/customer-dashboard');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64Data = reader.result as string;
+        confirmPaymentMutation.mutate(
+          { 
+            orderId: 1,
+            proofFileBase64: base64Data,
+            proofFileName: proofFile.name
           },
-          onError: (error) => {
-            alert(`Error confirming payment: ${error.message}`);
+          {
+            onSuccess: () => {
+              alert('Payment confirmed! Your order will be processed shortly.');
+              setLocation('/customer-dashboard');
+            },
+            onError: (error) => {
+              alert(`Error confirming payment: ${error.message}`);
+            }
           }
-        }
-      );
+        );
+      };
+      reader.readAsDataURL(proofFile);
     } finally {
       setSubmitting(false);
     }
@@ -443,19 +480,125 @@ export default function PaymentDetails() {
               ✓ Please ensure the reference number matches your quote number for automatic processing.
             </div>
 
+            <div style={{ marginBottom: '24px' }}>
+              <label style={{
+                display: 'block',
+                fontSize: '12px',
+                fontWeight: '700',
+                color: '#000000',
+                marginBottom: '12px'
+              }}>
+                Upload Proof of Payment
+              </label>
+              {!proofFile ? (
+                <label style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  padding: '32px',
+                  border: '2px dashed #DDD',
+                  borderRadius: '8px',
+                  background: '#FAFAFA',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease'
+                }}>
+                  <Upload size={32} style={{ color: '#999' }} />
+                  <span style={{
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    color: '#000000',
+                    textAlign: 'center'
+                  }}>
+                    Click to upload or drag and drop
+                  </span>
+                  <span style={{
+                    fontSize: '11px',
+                    color: '#999999'
+                  }}>
+                    PDF or image (JPEG, PNG, GIF) up to 10MB
+                  </span>
+                  <input
+                    type="file"
+                    accept=".pdf,image/jpeg,image/png,image/gif"
+                    onChange={handleFileChange}
+                    style={{ display: 'none' }}
+                  />
+                </label>
+              ) : (
+                <div style={{
+                  padding: '16px',
+                  border: '1px solid #E0E0E0',
+                  borderRadius: '8px',
+                  background: '#F5F5F5',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px'
+                  }}>
+                    <div style={{
+                      width: '40px',
+                      height: '40px',
+                      background: '#E8F5E9',
+                      borderRadius: '4px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <Check size={20} style={{ color: '#2E7D32' }} />
+                    </div>
+                    <div>
+                      <p style={{
+                        margin: 0,
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        color: '#000000'
+                      }}>
+                        {proofFile.name}
+                      </p>
+                      <p style={{
+                        margin: '4px 0 0 0',
+                        fontSize: '11px',
+                        color: '#999999'
+                      }}>
+                        {(proofFile.size / 1024).toFixed(2)} KB
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleRemoveFile}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      color: '#C62828',
+                      padding: '8px'
+                    }}
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+              )}
+            </div>
+
             <button
               onClick={handleSubmitPayment}
-              disabled={submitting || !referenceNumber || !paymentDate || !amount}
+              disabled={submitting || !referenceNumber || !paymentDate || !amount || !proofFile}
               style={{
                 width: '100%',
                 padding: '14px',
-                background: submitting || !referenceNumber || !paymentDate || !amount ? '#CCC' : '#000000',
+                background: submitting || !referenceNumber || !paymentDate || !amount || !proofFile ? '#CCC' : '#000000',
                 color: '#FFFFFF',
                 border: 'none',
                 borderRadius: '4px',
                 fontSize: '14px',
                 fontWeight: '700',
-                cursor: submitting || !referenceNumber || !paymentDate || !amount ? 'not-allowed' : 'pointer'
+                cursor: submitting || !referenceNumber || !paymentDate || !amount || !proofFile ? 'not-allowed' : 'pointer'
               }}
             >
               {submitting ? 'Confirming...' : 'Confirm Payment'}

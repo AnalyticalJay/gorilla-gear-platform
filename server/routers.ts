@@ -6,6 +6,7 @@ import { z } from "zod";
 import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import { notifyOwner } from "./_core/notification";
+import { storagePut } from "./storage";
 
 // Define admin procedure
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
@@ -356,10 +357,27 @@ export const appRouter = router({
   }),
   payment: router({
     confirmPayment: protectedProcedure
-      .input(z.object({ orderId: z.number() }))
+      .input(z.object({ 
+        orderId: z.number(),
+        proofFileBase64: z.string().optional(),
+        proofFileName: z.string().optional()
+      }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
         await db.updateOrderPaymentStatus(input.orderId, "paid");
+        
+        if (input.proofFileBase64 && input.proofFileName) {
+          try {
+            const base64Data = input.proofFileBase64.split(',')[1] || input.proofFileBase64;
+            const buffer = Buffer.from(base64Data, 'base64');
+            const fileKey = `payments/order-${input.orderId}/${input.proofFileName}`;
+            const { url } = await storagePut(fileKey, buffer, 'application/octet-stream');
+            console.log(`Payment proof stored at: ${url}`);
+          } catch (error) {
+            console.error('Error storing payment proof:', error);
+          }
+        }
+        
         await notifyOwner({
           title: "Payment Received",
           content: `Payment received for Order #${input.orderId}.`,
