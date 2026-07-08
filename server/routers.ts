@@ -418,6 +418,31 @@ export const appRouter = router({
     getCategories: publicProcedure.query(async () => {
       return await db.getAllCategories();
     }),
+    getBrands: publicProcedure.query(async () => {
+      return await db.getAllBrands();
+    }),
+    getProducts: publicProcedure
+      .input(z.object({
+        search: z.string().optional(),
+        categoryId: z.number().optional(),
+        brandId: z.number().optional(),
+        limit: z.number().optional(),
+        offset: z.number().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getProducts(input);
+      }),
+    getProductById: publicProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ input }) => {
+        const product = await db.getProductById(input.productId);
+        if (!product) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Product not found" });
+        }
+        const images = await db.getProductImages(input.productId);
+        return { ...product, images };
+      }),
+  }),
 
   product: router({
     update: adminProcedure
@@ -476,32 +501,6 @@ export const appRouter = router({
       .input(z.object({ productId: z.number() }))
       .query(async ({ input }) => {
         return await db.getProductImages(input.productId);
-      }),
-
-  }),
-    getBrands: publicProcedure.query(async () => {
-      return await db.getAllBrands();
-    }),
-    getProducts: publicProcedure
-      .input(z.object({
-        search: z.string().optional(),
-        categoryId: z.number().optional(),
-        brandId: z.number().optional(),
-        limit: z.number().optional(),
-        offset: z.number().optional(),
-      }))
-      .query(async ({ input }) => {
-        return await db.getProducts(input);
-      }),
-    getProductById: publicProcedure
-      .input(z.object({ productId: z.number() }))
-      .query(async ({ input }) => {
-        const product = await db.getProductById(input.productId);
-        if (!product) {
-          throw new TRPCError({ code: "NOT_FOUND", message: "Product not found" });
-        }
-        const images = await db.getProductImages(input.productId);
-        return { ...product, images };
       }),
   }),
 });

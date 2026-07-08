@@ -117,9 +117,9 @@
 
 
 ## Phase 6: Member Registration & Approval
-- [ ] Multi-step registration form (Personal Details, Address, Terms)
-- [ ] Form validation and state management
-- [ ] Backend registration submission endpoint
-- [ ] Admin Members approval section with status management
+- [x] Multi-step registration form (Personal Details, Address, Terms)
+- [x] Form validation and state management
+- [x] Backend registration submission endpoint
+- [x] Admin Members approval section with status management
 - [ ] Email notifications for registration and approval
 - [ ] End-to-end workflow testing

@@ -584,3 +584,4 @@ export async function updateProductImageOrder(imageId: number, sortOrder: number
     .set({ sortOrder })
     .where(eq(productImages.id, imageId));
 }
+

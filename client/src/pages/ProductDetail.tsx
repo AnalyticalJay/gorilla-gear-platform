@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRoute } from 'wouter';
 import { ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import { useQuoteCart } from '@/hooks/useQuoteCart';
 
 export default function ProductDetail() {
-  const [params] = useRoute('/product/:id');
-  const productId = params?.id ? parseInt(params.id as string) : null;
+  const [params] = useRoute('/product/:id') as any;
+  const productId = params?.id ? parseInt(params.id as string, 10) : null;
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useQuoteCart();
@@ -15,8 +15,9 @@ export default function ProductDetail() {
     return <div style={{ padding: '40px', textAlign: 'center' }}>Product not found</div>;
   }
 
-  const { data: product, isLoading } = trpc.catalogue.getProductById.useQuery({ productId });
-  const { data: images = [] } = trpc.product.getProductImages.useQuery({ productId });
+  const { data: productData, isLoading } = trpc.catalogue.getProductById.useQuery({ productId }, { enabled: !!productId });
+  const product = productData && typeof productData === 'object' && 'id' in productData ? productData : null;
+  const images = product && 'images' in product ? (product.images as any[]) : [];
 
   if (isLoading) {
     return <div style={{ padding: '40px', textAlign: 'center' }}>Loading...</div>;
@@ -35,11 +36,15 @@ export default function ProductDetail() {
   };
 
   const handleAddToQuote = () => {
+    if (!product) return;
     addItem({
       productId: product.id,
       name: product.name,
-      price: product.price,
-      quantity
+      price: typeof product.price === 'number' ? product.price : parseFloat(product.price),
+      quantity,
+      sku: product.sku || '',
+      brandId: product.brandId || 0,
+      brandName: (product as any).brandName || ''
     });
     alert(`Added ${quantity} ${product.name} to quote`);
     setQuantity(1);
@@ -217,7 +222,7 @@ export default function ProductDetail() {
             color: '#000000',
             marginBottom: '24px'
           }}>
-            R{typeof product.price === 'number' ? product.price.toFixed(2) : parseFloat(product.price as any).toFixed(2)}
+            R{product && typeof (product as any).price === 'number' ? ((product as any).price as number).toFixed(2) : parseFloat((product as any)?.price || '0').toFixed(2)}
           </div>
 
           <div style={{

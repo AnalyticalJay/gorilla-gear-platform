@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { ProductImageUpload } from '@/components/ProductImageUpload';
 import {
@@ -418,6 +418,10 @@ function OverviewSection({ stats }: { stats: any[] }) {
 // Members Section Component
 function MembersSection() {
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
+  const { data: pendingUsers = [] } = trpc.admin.getPendingApprovals.useQuery();
+  const approveMutation = trpc.admin.approveUser.useMutation();
+  const rejectMutation = trpc.admin.rejectUser.useMutation();
+  const utils = trpc.useUtils();
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -426,6 +430,34 @@ function MembersSection() {
   }, []);
 
   const isMobile = windowWidth < 768;
+
+  const handleApprove = (userId: number) => {
+    approveMutation.mutate(
+      { userId },
+      {
+        onSuccess: () => {
+          utils.admin.getPendingApprovals.invalidate();
+        },
+        onError: (error) => {
+          alert(`Error approving user: ${error.message}`);
+        }
+      }
+    );
+  };
+
+  const handleReject = (userId: number) => {
+    rejectMutation.mutate(
+      { userId },
+      {
+        onSuccess: () => {
+          utils.admin.getPendingApprovals.invalidate();
+        },
+        onError: (error) => {
+          alert(`Error rejecting user: ${error.message}`);
+        }
+      }
+    );
+  };
 
   return (
     <div>
@@ -480,12 +512,7 @@ function MembersSection() {
               </tr>
             </thead>
             <tbody>
-              {[
-                { name: 'John Smith', email: 'john@example.com', status: 'Active', joined: '2024-01-15' },
-                { name: 'Sarah Johnson', email: 'sarah@example.com', status: 'Active', joined: '2024-02-20' },
-                { name: 'Mike Davis', email: 'mike@example.com', status: 'Pending', joined: '2024-03-10' },
-                { name: 'Emma Wilson', email: 'emma@example.com', status: 'Active', joined: '2024-01-05' }
-              ].map((member, idx) => (
+              {pendingUsers.map((member: any, idx: number) => (
                 <tr key={idx} style={{
                   borderBottom: '1px solid #E0E0E0',
                   display: isMobile ? 'grid' : 'table-row',
@@ -504,7 +531,7 @@ function MembersSection() {
                     alignItems: isMobile ? 'center' : 'auto'
                   }}>
                     {isMobile && <span style={{ fontWeight: '700', color: '#999999' }}>Name</span>}
-                    {member.name}
+                    {member.profile?.firstName} {member.profile?.lastName}
                   </td>
                   <td style={{
                     padding: isMobile ? '0' : '16px',
@@ -527,13 +554,13 @@ function MembersSection() {
                     {isMobile && <span style={{ fontWeight: '700', color: '#999999' }}>Status</span>}
                     <span style={{
                       padding: '4px 8px',
-                      background: member.status === 'Active' ? '#E8F5E9' : '#FFF3E0',
-                      color: member.status === 'Active' ? '#2E7D32' : '#E65100',
+                      background: member.status === 'approved' ? '#E8F5E9' : '#FFF3E0',
+                      color: member.status === 'approved' ? '#2E7D32' : '#E65100',
                       borderRadius: '4px',
                       fontSize: '11px',
                       fontWeight: '600'
                     }}>
-                      {member.status}
+                      {member.status === 'pending' ? 'Pending' : member.status === 'approved' ? 'Approved' : 'Rejected'}
                     </span>
                   </td>
                   <td style={{
@@ -545,7 +572,7 @@ function MembersSection() {
                     alignItems: isMobile ? 'center' : 'auto'
                   }}>
                     {isMobile && <span style={{ fontWeight: '700', color: '#999999' }}>Joined</span>}
-                    {member.joined}
+                    {new Date(member.createdAt).toLocaleDateString()}
                   </td>
                   <td style={{
                     padding: isMobile ? '0' : '16px',
@@ -555,31 +582,39 @@ function MembersSection() {
                     alignItems: isMobile ? 'center' : 'auto',
                     gap: '8px'
                   }}>
-                    {member.status === 'Pending' && (
+                    {member.status === 'pending' && (
                       <>
-                        <button style={{
-                          padding: '6px 12px',
-                          background: '#2E7D32',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          borderRadius: '4px',
-                          fontSize: '11px',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}>
-                          Approve
+                        <button
+                          onClick={() => handleApprove(member.id)}
+                          disabled={approveMutation.isPending}
+                          style={{
+                            padding: '6px 12px',
+                            background: approveMutation.isPending ? '#999' : '#2E7D32',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            fontWeight: '600',
+                            cursor: approveMutation.isPending ? 'not-allowed' : 'pointer'
+                          }}
+                        >
+                          {approveMutation.isPending ? 'Approving...' : 'Approve'}
                         </button>
-                        <button style={{
-                          padding: '6px 12px',
-                          background: '#C62828',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          borderRadius: '4px',
-                          fontSize: '11px',
-                          fontWeight: '600',
-                          cursor: 'pointer'
-                        }}>
-                          Reject
+                        <button
+                          onClick={() => handleReject(member.id)}
+                          disabled={rejectMutation.isPending}
+                          style={{
+                            padding: '6px 12px',
+                            background: rejectMutation.isPending ? '#999' : '#C62828',
+                            color: '#FFFFFF',
+                            border: 'none',
+                            borderRadius: '4px',
+                            fontSize: '11px',
+                            fontWeight: '600',
+                            cursor: rejectMutation.isPending ? 'not-allowed' : 'pointer'
+                          }}
+                        >
+                          {rejectMutation.isPending ? 'Rejecting...' : 'Reject'}
                         </button>
                       </>
                     )}
@@ -1080,9 +1115,9 @@ function QuotesSection() {
     filterStatus === 'all' ? true : q.status === filterStatus
   ) || [];
 
-  const handleStatusChange = (quoteId: number, newStatus: string) => {
+  const handleStatusChange = (quoteId: number, newStatus: 'pending' | 'approved' | 'rejected') => {
     updateStatusMutation.mutate(
-      { quoteId, status: newStatus },
+      { quoteId, status: newStatus as 'pending' | 'approved' | 'rejected' },
       {
         onSuccess: () => {
           setSelectedQuote(null);
