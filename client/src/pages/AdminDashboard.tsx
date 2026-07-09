@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { ProductImageUpload } from '@/components/ProductImageUpload';
 import PaymentProofVerification from './PaymentProofVerification';
+import OCRExtractionReview from './OCRExtractionReview';
 import {
   Menu,
   X,
@@ -17,6 +18,7 @@ import {
   Trash2,
   Search,
   FileCheck,
+  Zap,
 } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 
@@ -50,6 +52,7 @@ export default function AdminDashboard() {
     { id: 'products', label: 'Products', icon: Package },
     { id: 'ambassadors', label: 'Ambassadors', icon: TrendingUp },
     { id: 'payment-verification', label: 'Payment Proofs', icon: FileCheck },
+    { id: 'ocr-extraction', label: 'OCR Extraction', icon: Zap },
   ];
 
   const stats = [
@@ -76,6 +79,8 @@ export default function AdminDashboard() {
         return <AmbassadorsSection />;
       case 'payment-verification':
         return <PaymentProofVerification />;
+      case 'ocr-extraction':
+        return <OCRExtractionReview />;
       default:
         return <OverviewSection stats={stats} />;
     }

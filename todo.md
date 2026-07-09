@@ -138,3 +138,18 @@
 - [x] Implement proof preview modal (PDF and image support)
 - [x] Add admin procedures (getPendingProofs, getVerifiedProofs, verifyProof)
 - [x] Integrate with AdminDashboard as new tab
+
+## Phase 9: AI-Powered OCR Payment Extraction
+- [x] Add extractedAmount and extractedDate fields to payments table schema
+- [x] Create OCR extraction procedure using vision LLM (Claude/GPT-4V)
+- [x] Implement structured JSON schema for extraction (amount, date, confidence)
+- [x] Add validation logic to compare extracted vs. order details
+- [x] Create admin UI to review extraction results and confidence scores
+- [ ] Add manual correction capability for low-confidence extractions
+
+## Phase 10: OCR Extraction History & Manual Correction
+- [ ] Add backend query to list OCR extraction results by status (success/manual_review/failed)
+- [ ] Expand OCRExtractionReview UI to show historical extraction results with confidence scores
+- [ ] Add manual correction form for low-confidence extractions
+- [ ] Implement correction submission and validation
+- [ ] Add error state handling for OCR queries/mutations in admin UI

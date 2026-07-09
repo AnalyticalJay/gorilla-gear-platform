@@ -1,4 +1,4 @@
-import { decimal, int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, json } from "drizzle-orm/mysql-core";
+import { decimal, int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, json, date } from "drizzle-orm/mysql-core";
 import { relations } from "drizzle-orm";
 
 /**
@@ -219,6 +219,11 @@ export const payments = mysqlTable("payments", {
   proofVerified: boolean("proofVerified").default(false),
   proofVerifiedAt: timestamp("proofVerifiedAt"),
   proofVerifiedBy: int("proofVerifiedBy"),
+  extractedAmount: decimal("extractedAmount", { precision: 12, scale: 2 }),
+  extractedDate: date("extractedDate"),
+  extractionConfidence: decimal("extractionConfidence", { precision: 3, scale: 2 }),
+  extractionStatus: mysqlEnum("extractionStatus", ["pending", "success", "failed", "manual_review"]).default("pending"),
+  extractionNotes: text("extractionNotes"),
   confirmedAt: timestamp("confirmedAt"),
   confirmedBy: int("confirmedBy"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

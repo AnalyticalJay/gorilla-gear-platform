@@ -659,3 +659,60 @@ export async function getPaymentProofsByStatus(verified: boolean) {
     .leftJoin(users, eq(orders.userId, users.id))
     .where(eq(payments.proofVerified, verified)) as any;
 }
+
+
+// OCR Payment Extraction
+export async function updatePaymentExtraction(
+  orderId: number,
+  extractedAmount: string | null,
+  extractedDate: string | null,
+  extractionConfidence: number,
+  extractionStatus: string,
+  extractionNotes: string | null
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  await db.update(payments).set({
+    extractedAmount: extractedAmount ? parseFloat(extractedAmount) : null,
+    extractedDate: extractedDate || null,
+    extractionConfidence: extractionConfidence,
+    extractionStatus: extractionStatus as any,
+    extractionNotes: extractionNotes,
+  } as any).where(eq(payments.orderId, orderId));
+}
+
+export async function getPaymentWithExtraction(orderId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments, orders } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  const result = await db.select({
+    payment: payments,
+    order: orders,
+  }).from(payments)
+    .leftJoin(orders, eq(payments.orderId, orders.id))
+    .where(eq(payments.orderId, orderId));
+  
+  return result[0] || null;
+}
+
+export async function getPaymentsPendingExtraction() {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments, orders } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  return await db.select({
+    payment: payments,
+    order: orders,
+  }).from(payments)
+    .leftJoin(orders, eq(payments.orderId, orders.id))
+    .where(eq(payments.extractionStatus, "pending")) as any;
+}

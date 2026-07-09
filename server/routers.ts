@@ -7,6 +7,7 @@ import * as db from "./db";
 import { TRPCError } from "@trpc/server";
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
+import { extractPaymentFromProof, validatePaymentExtraction } from "./ocr-service";
 
 // Define admin procedure
 const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
@@ -404,6 +405,61 @@ export const appRouter = router({
           content: `Payment proof for Order #${input.orderId} has been verified.`,
         });
         return { success: true, message: "Payment proof verified" };
+      }),
+    extractPaymentDetails: adminProcedure
+      .input(z.object({ orderId: z.number() }))
+      .mutation(async ({ input }) => {
+        try {
+          const paymentData = await db.getPaymentWithExtraction(input.orderId);
+          if (!paymentData?.payment?.proofFileUrl) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "No payment proof found" });
+          }
+
+          const mimeType = paymentData.payment.proofMimeType || 'image/jpeg';
+          const extraction = await extractPaymentFromProof(paymentData.payment.proofFileUrl, mimeType);
+
+          const validation = validatePaymentExtraction(
+            extraction.amount,
+            extraction.date,
+            paymentData.payment.amount?.toString() || '0',
+            paymentData.order?.createdAt?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0]
+          );
+
+          await db.updatePaymentExtraction(
+            input.orderId,
+            extraction.amount,
+            extraction.date,
+            extraction.confidence,
+            validation.validationStatus === 'match' ? 'success' : 'manual_review',
+            `Confidence: ${(extraction.confidence * 100).toFixed(0)}% | ${validation.validationNotes}`
+          );
+
+          await notifyOwner({
+            title: "Payment OCR Extraction Complete",
+            content: `Order #${input.orderId}: Extracted R${extraction.amount} on ${extraction.date} (Confidence: ${(extraction.confidence * 100).toFixed(0)}%) | Status: ${validation.validationStatus}`,
+          });
+
+          return {
+            success: true,
+            extraction,
+            validation,
+          };
+        } catch (error) {
+          console.error('OCR extraction error:', error);
+          await db.updatePaymentExtraction(
+            input.orderId,
+            null,
+            null,
+            0,
+            'failed',
+            error instanceof Error ? error.message : 'Unknown error'
+          );
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: error instanceof Error ? error.message : 'OCR extraction failed' });
+        }
+      }),
+    getPendingExtractions: adminProcedure
+      .query(async () => {
+        return await db.getPaymentsPendingExtraction();
       }),
   }),
   ambassadorMgmt: router({
