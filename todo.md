@@ -188,3 +188,18 @@
 - [ ] Performance optimization
 - [ ] Security audit and fixes
 - [ ] Create deployment documentation
+
+
+## Testing Checklist
+- [ ] Test member registration flow end-to-end
+- [ ] Test admin approval workflow
+- [ ] Test product catalogue browsing and filtering
+- [ ] Test quote builder functionality
+- [ ] Test payment proof upload and OCR extraction
+- [ ] Test shipment tracking dashboard
+- [ ] Test admin dashboard all sections
+- [ ] Verify database integrity and relationships
+- [ ] Check error handling and edge cases
+- [ ] Test responsive design on mobile
+- [ ] Verify authentication and authorization
+- [ ] Test performance under load

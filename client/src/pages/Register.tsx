@@ -180,15 +180,17 @@ export default function Register() {
                 {/* Personal Details Step */}
                 {step === "personal" && (
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="firstName">First Name *</Label>
                         <Input
                           id="firstName"
                           name="firstName"
+                          type="text"
                           value={formData.firstName}
                           onChange={handleInputChange}
                           placeholder="John"
+                          autoComplete="given-name"
                         />
                       </div>
                       <div>
@@ -196,9 +198,11 @@ export default function Register() {
                         <Input
                           id="lastName"
                           name="lastName"
+                          type="text"
                           value={formData.lastName}
                           onChange={handleInputChange}
                           placeholder="Doe"
+                          autoComplete="family-name"
                         />
                       </div>
                     </div>
@@ -211,6 +215,7 @@ export default function Register() {
                         value={formData.email}
                         onChange={handleInputChange}
                         placeholder="john@example.com"
+                        autoComplete="email"
                       />
                     </div>
                     <div>
@@ -218,9 +223,11 @@ export default function Register() {
                       <Input
                         id="phone"
                         name="phone"
+                        type="tel"
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="+27 123 456 7890"
+                        autoComplete="tel"
                       />
                     </div>
                     <div>
@@ -244,9 +251,11 @@ export default function Register() {
                       <Input
                         id="addressLine1"
                         name="addressLine1"
+                        type="text"
                         value={formData.addressLine1}
                         onChange={handleInputChange}
                         placeholder="123 Main Street"
+                        autoComplete="street-address"
                       />
                     </div>
                     <div>
@@ -254,20 +263,24 @@ export default function Register() {
                       <Input
                         id="addressLine2"
                         name="addressLine2"
+                        type="text"
                         value={formData.addressLine2}
                         onChange={handleInputChange}
                         placeholder="Apt 4B"
+                        autoComplete="address-line2"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="city">City *</Label>
                         <Input
                           id="city"
                           name="city"
+                          type="text"
                           value={formData.city}
                           onChange={handleInputChange}
                           placeholder="Johannesburg"
+                          autoComplete="address-level2"
                         />
                       </div>
                       <div>
@@ -275,9 +288,11 @@ export default function Register() {
                         <Input
                           id="province"
                           name="province"
+                          type="text"
                           value={formData.province}
                           onChange={handleInputChange}
                           placeholder="Gauteng"
+                          autoComplete="address-level1"
                         />
                       </div>
                     </div>
@@ -286,9 +301,11 @@ export default function Register() {
                       <Input
                         id="postalCode"
                         name="postalCode"
+                        type="text"
                         value={formData.postalCode}
                         onChange={handleInputChange}
                         placeholder="2000"
+                        autoComplete="postal-code"
                       />
                     </div>
                   </div>
@@ -306,27 +323,29 @@ export default function Register() {
                         Your account will be reviewed by our team before approval. We reserve the right to reject applications that do not meet our criteria.
                       </p>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-start space-x-3 p-2 -m-2 rounded hover:bg-muted/50 transition-colors">
                       <Checkbox
                         id="ageConfirmed"
                         checked={formData.ageConfirmed}
                         onCheckedChange={(checked) =>
                           setFormData(prev => ({ ...prev, ageConfirmed: checked as boolean }))
                         }
+                        className="mt-1"
                       />
-                      <Label htmlFor="ageConfirmed" className="cursor-pointer">
+                      <Label htmlFor="ageConfirmed" className="cursor-pointer text-sm leading-relaxed">
                         I confirm I am at least 18 years old
                       </Label>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-start space-x-3 p-2 -m-2 rounded hover:bg-muted/50 transition-colors">
                       <Checkbox
                         id="termsAccepted"
                         checked={formData.termsAccepted}
                         onCheckedChange={(checked) =>
                           setFormData(prev => ({ ...prev, termsAccepted: checked as boolean }))
                         }
+                        className="mt-1"
                       />
-                      <Label htmlFor="termsAccepted" className="cursor-pointer">
+                      <Label htmlFor="termsAccepted" className="cursor-pointer text-sm leading-relaxed">
                         I accept the terms and conditions
                       </Label>
                     </div>
@@ -363,11 +382,12 @@ export default function Register() {
                 )}
 
                 {/* Navigation Buttons */}
-                <div className="flex gap-4 mt-8">
+                <div className="flex flex-col sm:flex-row gap-4 mt-8">
                   <Button
                     variant="outline"
                     onClick={handleBack}
                     disabled={step === "personal"}
+                    className="w-full sm:w-auto"
                   >
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back
@@ -375,7 +395,7 @@ export default function Register() {
                   {step !== "submit" ? (
                     <Button
                       onClick={handleNext}
-                      className="ml-auto"
+                      className="w-full sm:w-auto sm:ml-auto"
                     >
                       Next
                       <ArrowRight className="ml-2 h-4 w-4" />
@@ -384,7 +404,7 @@ export default function Register() {
                     <Button
                       onClick={handleSubmit}
                       disabled={registerMutation.isPending}
-                      className="ml-auto"
+                      className="w-full sm:w-auto sm:ml-auto"
                     >
                       {registerMutation.isPending ? (
                         <>
