@@ -16,6 +16,7 @@ import AmbassadorDashboard from "./pages/AmbassadorDashboard";
 import MyQuotes from "./pages/MyQuotes";
 import ProductDetail from "./pages/ProductDetail";
 import PaymentDetails from "./pages/PaymentDetails";
+import ShipmentTracking from "./pages/ShipmentTracking";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -29,6 +30,7 @@ function Router() {
       <Route path={"/my-quotes"} component={MyQuotes} />
       <Route path={"/product/:id"} component={ProductDetail} />
       <Route path={"/payment"} component={PaymentDetails} />
+      <Route path={"/tracking"} component={ShipmentTracking} />
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/admin-dashboard"} component={AdminDashboard} />
       <Route path={"/dashboard"} component={CustomerDashboard} />

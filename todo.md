@@ -155,7 +155,7 @@
 - [x] Add error state handling for OCR queries/mutations in admin UI
 
 ## Phase 11: Remaining Features
-- [ ] Shipment tracking dashboard for customers
+- [x] Shipment tracking dashboard for customers
 - [ ] Email notification system integration
 - [ ] Ambassador commission tracking and payouts
 - [ ] Quote to order conversion workflow
