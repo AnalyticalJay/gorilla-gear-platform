@@ -461,6 +461,18 @@ export const appRouter = router({
       .query(async () => {
         return await db.getPaymentsPendingExtraction();
       }),
+    getExtractionHistory: adminProcedure
+      .input(z.object({ status: z.enum(["success", "manual_review", "failed"]) }))
+      .query(async ({ input }) => {
+        return await db.getPaymentExtractionsByStatus(input.status);
+      }),
+    getAllExtractions: adminProcedure
+      .query(async () => {
+        const success = await db.getPaymentExtractionsByStatus("success");
+        const manual = await db.getPaymentExtractionsByStatus("manual_review");
+        const failed = await db.getPaymentExtractionsByStatus("failed");
+        return { success, manual_review: manual, failed };
+      }),
   }),
   ambassadorMgmt: router({
     promoteToAmbassador: adminProcedure

@@ -716,3 +716,21 @@ export async function getPaymentsPendingExtraction() {
     .leftJoin(orders, eq(payments.orderId, orders.id))
     .where(eq(payments.extractionStatus, "pending")) as any;
 }
+
+
+export async function getPaymentExtractionsByStatus(status: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const { payments, orders, users } = await import("../drizzle/schema");
+  const { eq } = await import("drizzle-orm");
+  
+  return await db.select({
+    payment: payments,
+    order: orders,
+    customer: users,
+  }).from(payments)
+    .leftJoin(orders, eq(payments.orderId, orders.id))
+    .leftJoin(users, eq(orders.userId, users.id))
+    .where(eq(payments.extractionStatus, status as any)) as any;
+}

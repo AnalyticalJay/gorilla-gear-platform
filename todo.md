@@ -148,8 +148,15 @@
 - [ ] Add manual correction capability for low-confidence extractions
 
 ## Phase 10: OCR Extraction History & Manual Correction
-- [ ] Add backend query to list OCR extraction results by status (success/manual_review/failed)
-- [ ] Expand OCRExtractionReview UI to show historical extraction results with confidence scores
-- [ ] Add manual correction form for low-confidence extractions
-- [ ] Implement correction submission and validation
-- [ ] Add error state handling for OCR queries/mutations in admin UI
+- [x] Add backend query to list OCR extraction results by status (success/manual_review/failed)
+- [x] Expand OCRExtractionReview UI to show historical extraction results with confidence scores
+- [x] Add manual correction form for low-confidence extractions
+- [x] Implement correction submission and validation
+- [x] Add error state handling for OCR queries/mutations in admin UI
+
+## Phase 11: Remaining Features
+- [ ] Shipment tracking dashboard for customers
+- [ ] Email notification system integration
+- [ ] Ambassador commission tracking and payouts
+- [ ] Quote to order conversion workflow
+- [ ] Advanced reporting and analytics
