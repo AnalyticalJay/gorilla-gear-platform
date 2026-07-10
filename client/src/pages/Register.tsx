@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
-import { ArrowRight, ArrowLeft, CheckCircle, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, CheckCircle, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 
 type RegistrationStep = "personal" | "address" | "terms" | "submit" | "pending";
 
@@ -26,6 +26,101 @@ interface RegistrationData {
   termsAccepted: boolean;
 }
 
+interface ValidationErrors {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  province?: string;
+  postalCode?: string;
+}
+
+const validateEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+const validatePhone = (phone: string): boolean => {
+  const phoneRegex = /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/;
+  return phoneRegex.test(phone.replace(/\s/g, ""));
+};
+
+const validatePostalCode = (postalCode: string): boolean => {
+  return postalCode.length >= 4 && postalCode.length <= 10;
+};
+
+interface FormFieldProps {
+  label: string;
+  name: string;
+  type?: string;
+  placeholder?: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur: (fieldName: string) => void;
+  error?: string;
+  isTouched: boolean;
+  autoComplete?: string;
+}
+
+const FormField: React.FC<FormFieldProps> = ({
+  label,
+  name,
+  type = "text",
+  placeholder,
+  value,
+  onChange,
+  onBlur,
+  error,
+  isTouched,
+  autoComplete,
+}) => {
+  const isValid = isTouched && !error && value.length > 0;
+  const isInvalid = isTouched && error;
+
+  return (
+    <div>
+      <Label htmlFor={name}>{label}</Label>
+      <div className="relative">
+        <Input
+          id={name}
+          name={name}
+          type={type}
+          value={value}
+          onChange={onChange}
+          onBlur={() => onBlur(name)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          className={`pr-10 ${
+            isInvalid ? "border-red-500 focus:ring-red-500" : ""
+          } ${isValid ? "border-green-500 focus:ring-green-500" : ""}`}
+        />
+        {isValid && (
+          <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-green-500" />
+        )}
+        {isInvalid && (
+          <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-red-500" />
+        )}
+      </div>
+      {isInvalid && (
+        <p className="mt-1 text-sm text-red-500 flex items-center gap-1">
+          <AlertCircle className="h-4 w-4" />
+          {error}
+        </p>
+      )}
+      {isValid && (
+        <p className="mt-1 text-sm text-green-600 flex items-center gap-1">
+          <CheckCircle2 className="h-4 w-4" />
+          Looks good!
+        </p>
+      )}
+    </div>
+  );
+};
+
 export default function Register() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState<RegistrationStep>("personal");
@@ -43,31 +138,119 @@ export default function Register() {
     ageConfirmed: false,
     termsAccepted: false,
   });
+  const [errors, setErrors] = useState<ValidationErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const registerMutation = trpc.user.register.useMutation();
 
+  const validateField = (name: string, value: string): string | undefined => {
+    switch (name) {
+      case "firstName":
+        if (!value) return "First name is required";
+        if (value.length < 2) return "First name must be at least 2 characters";
+        return undefined;
+      case "lastName":
+        if (!value) return "Last name is required";
+        if (value.length < 2) return "Last name must be at least 2 characters";
+        return undefined;
+      case "email":
+        if (!value) return "Email is required";
+        if (!validateEmail(value)) return "Please enter a valid email address";
+        return undefined;
+      case "phone":
+        if (!value) return "Phone number is required";
+        if (!validatePhone(value)) return "Please enter a valid phone number";
+        return undefined;
+      case "addressLine1":
+        if (!value) return "Street address is required";
+        if (value.length < 5) return "Please enter a complete address";
+        return undefined;
+      case "city":
+        if (!value) return "City is required";
+        if (value.length < 2) return "Please enter a valid city name";
+        return undefined;
+      case "province":
+        if (!value) return "Province is required";
+        if (value.length < 2) return "Please enter a valid province";
+        return undefined;
+      case "postalCode":
+        if (!value) return "Postal code is required";
+        if (!validatePostalCode(value)) return "Postal code must be 4-10 characters";
+        return undefined;
+      default:
+        return undefined;
+    }
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+    }));
+
+    // Real-time validation
+    if (touched[name]) {
+      const error = validateField(name, value);
+      setErrors((prev) => ({
+        ...prev,
+        [name]: error,
+      }));
+    }
+  };
+
+  const handleFieldBlur = (fieldName: string) => {
+    setTouched((prev) => ({
+      ...prev,
+      [fieldName]: true,
+    }));
+    const error = validateField(
+      fieldName,
+      formData[fieldName as keyof RegistrationData] as string
+    );
+    setErrors((prev) => ({
+      ...prev,
+      [fieldName]: error,
     }));
   };
 
   const validatePersonal = () => {
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone) {
-      toast.error("Please fill in all required fields");
-      return false;
-    }
-    return true;
+    const personalErrors: ValidationErrors = {};
+    personalErrors.firstName = validateField("firstName", formData.firstName);
+    personalErrors.lastName = validateField("lastName", formData.lastName);
+    personalErrors.email = validateField("email", formData.email);
+    personalErrors.phone = validateField("phone", formData.phone);
+
+    setErrors(personalErrors);
+    setTouched({
+      firstName: true,
+      lastName: true,
+      email: true,
+      phone: true,
+    });
+
+    return !Object.values(personalErrors).some((error) => error);
   };
 
   const validateAddress = () => {
-    if (!formData.addressLine1 || !formData.city || !formData.province || !formData.postalCode) {
-      toast.error("Please fill in all address fields");
-      return false;
-    }
-    return true;
+    const addressErrors: ValidationErrors = {};
+    addressErrors.addressLine1 = validateField(
+      "addressLine1",
+      formData.addressLine1
+    );
+    addressErrors.city = validateField("city", formData.city);
+    addressErrors.province = validateField("province", formData.province);
+    addressErrors.postalCode = validateField("postalCode", formData.postalCode);
+
+    setErrors(addressErrors);
+    setTouched({
+      addressLine1: true,
+      city: true,
+      province: true,
+      postalCode: true,
+    });
+
+    return !Object.values(addressErrors).some((error) => error);
   };
 
   const validateTerms = () => {
@@ -101,9 +284,9 @@ export default function Register() {
         lastName: formData.lastName,
         email: formData.email,
         phone: formData.phone,
-        company: formData.company || undefined,
+        company: formData.company,
         addressLine1: formData.addressLine1,
-        addressLine2: formData.addressLine2 || undefined,
+        addressLine2: formData.addressLine2,
         city: formData.city,
         province: formData.province,
         postalCode: formData.postalCode,
@@ -111,7 +294,6 @@ export default function Register() {
         termsAccepted: formData.termsAccepted,
       });
       setStep("pending");
-      toast.success("Registration submitted! Awaiting admin approval.");
       setTimeout(() => navigate("/"), 3000);
     } catch (error) {
       toast.error("Registration failed. Please try again.");
@@ -131,7 +313,11 @@ export default function Register() {
       {/* Navigation */}
       <nav className="border-b border-border bg-card">
         <div className="container flex items-center justify-between py-4">
-          <img src="/manus-storage/logo-1_2e613ecc.png" alt="Gorilla Gear Nutrition" className="h-10 w-auto" />
+          <img
+            src="/manus-storage/logo-1_2e613ecc.png"
+            alt="Gorilla Gear Nutrition"
+            className="h-10 w-auto"
+          />
           <Button variant="ghost" asChild>
             <a href="/">Back to Home</a>
           </Button>
@@ -146,12 +332,22 @@ export default function Register() {
             <div className="flex items-center justify-between">
               {[1, 2, 3, 4].map((num) => (
                 <div key={num} className="flex items-center">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${
-                    num <= stepNumber ? "border-accent bg-accent text-accent-foreground" : "border-border"
-                  }`}>
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${
+                      num <= stepNumber
+                        ? "border-accent bg-accent text-accent-foreground"
+                        : "border-border"
+                    }`}
+                  >
                     {num}
                   </div>
-                  {num < 4 && <div className={`h-1 w-12 mx-2 ${num < stepNumber ? "bg-accent" : "bg-border"}`} />}
+                  {num < 4 && (
+                    <div
+                      className={`h-1 w-12 mx-2 ${
+                        num < stepNumber ? "bg-accent" : "bg-border"
+                      }`}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -162,11 +358,16 @@ export default function Register() {
             {step === "pending" ? (
               <div className="text-center py-12">
                 <CheckCircle className="mx-auto h-16 w-16 text-accent mb-4" />
-                <h2 className="text-2xl font-bold mb-2">Registration Submitted!</h2>
+                <h2 className="text-2xl font-bold mb-2">
+                  Registration Submitted!
+                </h2>
                 <p className="text-muted-foreground mb-4">
-                  Your application is pending admin approval. You'll be notified once approved.
+                  Your application is pending admin approval. You'll be notified
+                  once approved.
                 </p>
-                <p className="text-sm text-muted-foreground">Redirecting to home...</p>
+                <p className="text-sm text-muted-foreground">
+                  Redirecting to home...
+                </p>
               </div>
             ) : (
               <>
@@ -181,60 +382,61 @@ export default function Register() {
                 {step === "personal" && (
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="firstName">First Name *</Label>
-                        <Input
-                          id="firstName"
-                          name="firstName"
-                          type="text"
-                          value={formData.firstName}
-                          onChange={handleInputChange}
-                          placeholder="John"
-                          autoComplete="given-name"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="lastName">Last Name *</Label>
-                        <Input
-                          id="lastName"
-                          name="lastName"
-                          type="text"
-                          value={formData.lastName}
-                          onChange={handleInputChange}
-                          placeholder="Doe"
-                          autoComplete="family-name"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="email">Email *</Label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
+                      <FormField
+                        label="First Name *"
+                        name="firstName"
+                        type="text"
+                        placeholder="John"
+                        value={formData.firstName}
                         onChange={handleInputChange}
-                        placeholder="john@example.com"
-                        autoComplete="email"
+                        onBlur={handleFieldBlur}
+                        error={errors.firstName}
+                        isTouched={touched.firstName || false}
+                        autoComplete="given-name"
+                      />
+                      <FormField
+                        label="Last Name *"
+                        name="lastName"
+                        type="text"
+                        placeholder="Doe"
+                        value={formData.lastName}
+                        onChange={handleInputChange}
+                        onBlur={handleFieldBlur}
+                        error={errors.lastName}
+                        isTouched={touched.lastName || false}
+                        autoComplete="family-name"
                       />
                     </div>
-                    <div>
-                      <Label htmlFor="phone">Phone *</Label>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        placeholder="+27 123 456 7890"
-                        autoComplete="tel"
-                      />
-                    </div>
+                    <FormField
+                      label="Email *"
+                      name="email"
+                      type="email"
+                      placeholder="john@example.com"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      onBlur={handleFieldBlur}
+                      error={errors.email}
+                      isTouched={touched.email || false}
+                      autoComplete="email"
+                    />
+                    <FormField
+                      label="Phone *"
+                      name="phone"
+                      type="tel"
+                      placeholder="+27 123 456 7890"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      onBlur={handleFieldBlur}
+                      error={errors.phone}
+                      isTouched={touched.phone || false}
+                      autoComplete="tel"
+                    />
                     <div>
                       <Label htmlFor="company">Company Name</Label>
                       <Input
                         id="company"
                         name="company"
+                        type="text"
                         value={formData.company}
                         onChange={handleInputChange}
                         placeholder="Your Company"
@@ -246,20 +448,22 @@ export default function Register() {
                 {/* Address Step */}
                 {step === "address" && (
                   <div className="space-y-4">
+                    <FormField
+                      label="Street Address *"
+                      name="addressLine1"
+                      type="text"
+                      placeholder="123 Main Street"
+                      value={formData.addressLine1}
+                      onChange={handleInputChange}
+                      onBlur={handleFieldBlur}
+                      error={errors.addressLine1}
+                      isTouched={touched.addressLine1 || false}
+                      autoComplete="street-address"
+                    />
                     <div>
-                      <Label htmlFor="addressLine1">Street Address *</Label>
-                      <Input
-                        id="addressLine1"
-                        name="addressLine1"
-                        type="text"
-                        value={formData.addressLine1}
-                        onChange={handleInputChange}
-                        placeholder="123 Main Street"
-                        autoComplete="street-address"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="addressLine2">Apartment / Suite (Optional)</Label>
+                      <Label htmlFor="addressLine2">
+                        Apartment / Suite (Optional)
+                      </Label>
                       <Input
                         id="addressLine2"
                         name="addressLine2"
@@ -271,43 +475,43 @@ export default function Register() {
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="city">City *</Label>
-                        <Input
-                          id="city"
-                          name="city"
-                          type="text"
-                          value={formData.city}
-                          onChange={handleInputChange}
-                          placeholder="Johannesburg"
-                          autoComplete="address-level2"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="province">Province *</Label>
-                        <Input
-                          id="province"
-                          name="province"
-                          type="text"
-                          value={formData.province}
-                          onChange={handleInputChange}
-                          placeholder="Gauteng"
-                          autoComplete="address-level1"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="postalCode">Postal Code *</Label>
-                      <Input
-                        id="postalCode"
-                        name="postalCode"
+                      <FormField
+                        label="City *"
+                        name="city"
                         type="text"
-                        value={formData.postalCode}
+                        placeholder="Johannesburg"
+                        value={formData.city}
                         onChange={handleInputChange}
-                        placeholder="2000"
-                        autoComplete="postal-code"
+                        onBlur={handleFieldBlur}
+                        error={errors.city}
+                        isTouched={touched.city || false}
+                        autoComplete="address-level2"
+                      />
+                      <FormField
+                        label="Province *"
+                        name="province"
+                        type="text"
+                        placeholder="Gauteng"
+                        value={formData.province}
+                        onChange={handleInputChange}
+                        onBlur={handleFieldBlur}
+                        error={errors.province}
+                        isTouched={touched.province || false}
+                        autoComplete="address-level1"
                       />
                     </div>
+                    <FormField
+                      label="Postal Code *"
+                      name="postalCode"
+                      type="text"
+                      placeholder="2000"
+                      value={formData.postalCode}
+                      onChange={handleInputChange}
+                      onBlur={handleFieldBlur}
+                      error={errors.postalCode}
+                      isTouched={touched.postalCode || false}
+                      autoComplete="postal-code"
+                    />
                   </div>
                 )}
 
@@ -315,12 +519,18 @@ export default function Register() {
                 {step === "terms" && (
                   <div className="space-y-4">
                     <div className="bg-card border border-border p-4 rounded-lg max-h-64 overflow-y-auto">
-                      <h3 className="font-semibold mb-2">Terms & Conditions</h3>
+                      <h3 className="font-semibold mb-2">
+                        Terms & Conditions
+                      </h3>
                       <p className="text-sm text-muted-foreground mb-4">
-                        By registering, you agree to our wholesale terms and conditions. You must be at least 18 years old to use this platform.
+                        By registering, you agree to our wholesale terms and
+                        conditions. You must be at least 18 years old to use
+                        this platform.
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        Your account will be reviewed by our team before approval. We reserve the right to reject applications that do not meet our criteria.
+                        Your account will be reviewed by our team before
+                        approval. We reserve the right to reject applications
+                        that do not meet our criteria.
                       </p>
                     </div>
                     <div className="flex items-start space-x-3 p-2 -m-2 rounded hover:bg-muted/50 transition-colors">
@@ -328,11 +538,17 @@ export default function Register() {
                         id="ageConfirmed"
                         checked={formData.ageConfirmed}
                         onCheckedChange={(checked) =>
-                          setFormData(prev => ({ ...prev, ageConfirmed: checked as boolean }))
+                          setFormData((prev) => ({
+                            ...prev,
+                            ageConfirmed: checked as boolean,
+                          }))
                         }
                         className="mt-1"
                       />
-                      <Label htmlFor="ageConfirmed" className="cursor-pointer text-sm leading-relaxed">
+                      <Label
+                        htmlFor="ageConfirmed"
+                        className="cursor-pointer text-sm leading-relaxed"
+                      >
                         I confirm I am at least 18 years old
                       </Label>
                     </div>
@@ -341,11 +557,17 @@ export default function Register() {
                         id="termsAccepted"
                         checked={formData.termsAccepted}
                         onCheckedChange={(checked) =>
-                          setFormData(prev => ({ ...prev, termsAccepted: checked as boolean }))
+                          setFormData((prev) => ({
+                            ...prev,
+                            termsAccepted: checked as boolean,
+                          }))
                         }
                         className="mt-1"
                       />
-                      <Label htmlFor="termsAccepted" className="cursor-pointer text-sm leading-relaxed">
+                      <Label
+                        htmlFor="termsAccepted"
+                        className="cursor-pointer text-sm leading-relaxed"
+                      >
                         I accept the terms and conditions
                       </Label>
                     </div>
@@ -355,28 +577,37 @@ export default function Register() {
                 {/* Review Step */}
                 {step === "submit" && (
                   <div className="space-y-4">
-                    <div className="bg-card border border-border p-4 rounded-lg space-y-3">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Name</p>
-                        <p className="font-semibold">{formData.firstName} {formData.lastName}</p>
+                    <div className="bg-muted p-4 rounded-lg space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">Name:</span>
+                        <span className="text-sm">
+                          {formData.firstName} {formData.lastName}
+                        </span>
                       </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Email</p>
-                        <p className="font-semibold">{formData.email}</p>
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">Email:</span>
+                        <span className="text-sm">{formData.email}</span>
                       </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Company</p>
-                        <p className="font-semibold">{formData.company || "N/A"}</p>
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">Phone:</span>
+                        <span className="text-sm">{formData.phone}</span>
                       </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Address</p>
-                        <p className="font-semibold">
-                          {formData.addressLine1}, {formData.city}, {formData.province} {formData.postalCode}
-                        </p>
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">Company:</span>
+                        <span className="text-sm">
+                          {formData.company || "N/A"}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-sm font-medium">Address:</span>
+                        <span className="text-sm">
+                          {formData.addressLine1}, {formData.city}
+                        </span>
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Please review your information above. Click submit to complete your registration.
+                      Please review your information above. Click submit to
+                      complete your registration.
                     </p>
                   </div>
                 )}
