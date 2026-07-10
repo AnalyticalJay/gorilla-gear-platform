@@ -281,6 +281,40 @@ export const appRouter = router({
         await db.updateQuoteStatus(input.quoteId, input.status);
         return { success: true, message: `Quote ${input.status}` };
       }),
+
+    convertToOrder: protectedProcedure
+      .input(z.object({ quoteId: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+
+        try {
+          const quote = await db.getQuoteById(input.quoteId);
+          if (!quote) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Quote not found" });
+          }
+
+          if (quote.status !== "approved") {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Only approved quotes can be converted" });
+          }
+
+          if (quote.userId !== ctx.user.id) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "Permission denied" });
+          }
+
+          const orderId = await db.createOrderFromQuote(input.quoteId, ctx.user.id);
+          await db.updateQuoteStatus(input.quoteId, "converted");
+
+          await notifyOwner({
+            title: "Quote Converted to Order",
+            content: `Quote #${input.quoteId} converted to Order #${orderId}`,
+          });
+
+          return { success: true, orderId, message: "Quote converted to order" };
+        } catch (error) {
+          console.error('Conversion error:', error);
+          throw error instanceof TRPCError ? error : new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: error instanceof Error ? error.message : 'Conversion failed' });
+        }
+      }),
   }),
 
   // Order functions

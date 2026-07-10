@@ -734,3 +734,51 @@ export async function getPaymentExtractionsByStatus(status: string) {
     .leftJoin(users, eq(orders.userId, users.id))
     .where(eq(payments.extractionStatus, status as any)) as any;
 }
+
+
+export async function getQuoteById(quoteId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+  const { eq } = await import('drizzle-orm');
+  const quote = await db.select().from(quotes).where(eq(quotes.id, quoteId)).limit(1);
+  return quote[0] || null;
+}
+
+export async function createOrderFromQuote(quoteId: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+
+  const quote = await getQuoteById(quoteId);
+  if (!quote) throw new Error('Quote not found');
+
+  const { eq } = await import('drizzle-orm');
+  const { quoteItems: quoteItemsTable, orderItems: orderItemsTable } = await import('../drizzle/schema');
+
+  const result = await db.insert(orders).values({
+    quoteId,
+    userId,
+    status: 'awaiting_eft',
+    subtotal: (quote.subtotal as string) || '0',
+    shippingCost: (quote.shippingCost as string) || '0',
+    discount: (quote.discount as string) || '0',
+    totalAmount: (quote.totalAmount as string),
+  }).$returningId();
+
+  const orderId = result[0]?.id;
+  if (!orderId) throw new Error('Failed to create order');
+
+  const items = await db.select().from(quoteItemsTable).where(eq(quoteItemsTable.quoteId, quoteId));
+  
+  for (const item of items) {
+    const lineTotal = (Number(item.quantity) * Number(item.unitPrice)).toString();
+    await db.insert(orderItemsTable).values({
+      orderId,
+      productId: item.productId,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      lineTotal,
+    });
+  }
+
+  return orderId;
+}

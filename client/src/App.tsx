@@ -17,6 +17,7 @@ import MyQuotes from "./pages/MyQuotes";
 import ProductDetail from "./pages/ProductDetail";
 import PaymentDetails from "./pages/PaymentDetails";
 import ShipmentTracking from "./pages/ShipmentTracking";
+import { QuoteConversion } from "./pages/QuoteConversion";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -28,6 +29,7 @@ function Router() {
       <Route path={"/quote-request"} component={QuoteRequest} />
       <Route path={"/quote-builder"} component={QuoteBuilder} />
       <Route path={"/my-quotes"} component={MyQuotes} />
+      <Route path={"/convert-quote"} component={QuoteConversion} />
       <Route path={"/product/:id"} component={ProductDetail} />
       <Route path={"/payment"} component={PaymentDetails} />
       <Route path={"/tracking"} component={ShipmentTracking} />
