@@ -18,6 +18,7 @@ import ProductDetail from "./pages/ProductDetail";
 import PaymentDetails from "./pages/PaymentDetails";
 import ShipmentTracking from "./pages/ShipmentTracking";
 import { QuoteConversion } from "./pages/QuoteConversion";
+import { AmbassadorCommissions } from "./pages/AmbassadorCommissions";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -39,6 +40,7 @@ function Router() {
       <Route path={"/my-orders"} component={CustomerDashboard} />
       <Route path={"/ambassador"} component={AmbassadorDashboard} />
       <Route path={"/ambassador-dashboard"} component={AmbassadorDashboard} />
+      <Route path={"/ambassador-commissions"} component={AmbassadorCommissions} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
