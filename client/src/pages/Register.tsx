@@ -182,6 +182,29 @@ export default function Register() {
     }
   };
 
+  // Calculate field completion for progress bar
+  const getFieldCompletionPercentage = () => {
+    const requiredFields: Record<string, string[]> = {
+      personal: ["firstName", "lastName", "email", "phone"],
+      address: ["addressLine1", "city", "province", "postalCode"],
+      terms: ["ageConfirmed", "termsAccepted"],
+    };
+
+    const currentStepFields = requiredFields[step] || [];
+    if (currentStepFields.length === 0) return 0;
+
+    const completedFields = currentStepFields.filter((field) => {
+      const value = formData[field as keyof RegistrationData];
+      if (typeof value === "boolean") return value;
+      const error = validateField(field, value as string);
+      return !error && (value as string).length > 0;
+    });
+
+    return Math.round((completedFields.length / currentStepFields.length) * 100);
+  };
+
+  const progressPercentage = getFieldCompletionPercentage();
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -352,6 +375,26 @@ export default function Register() {
               ))}
             </div>
           </div>
+
+          {/* Field Completion Progress Bar */}
+          {step !== "pending" && (
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-medium text-muted-foreground">
+                  Step Progress
+                </p>
+                <p className="text-sm font-semibold text-accent">
+                  {progressPercentage}%
+                </p>
+              </div>
+              <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-accent to-accent/80 rounded-full transition-all duration-300 ease-out"
+                  style={{ width: `${progressPercentage}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Form Card */}
           <Card className="p-8">
