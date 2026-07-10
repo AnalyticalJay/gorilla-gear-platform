@@ -6,6 +6,11 @@ export default function OCRExtractionReview() {
   const [selectedPayment, setSelectedPayment] = useState<any>(null);
   const [extracting, setExtracting] = useState(false);
   const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'manual_review' | 'failed'>('pending');
+  const [sortBy, setSortBy] = useState<'date' | 'confidence' | 'amount'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [confidenceFilter, setConfidenceFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [verificationFilter, setVerificationFilter] = useState<'all' | 'verified' | 'unverified'>('all');
 
   const pendingQuery = trpc.payment.getPendingExtractions.useQuery();
   const historyQuery = trpc.payment.getExtractionHistory.useQuery(
@@ -36,6 +41,48 @@ export default function OCRExtractionReview() {
 
   const payments = historyTab === 'pending' ? (pendingQuery.data || []) : (historyQuery.data || []);
   const isLoading = historyTab === 'pending' ? pendingQuery.isLoading : historyQuery.isLoading;
+
+  // Apply filters and sorting
+  const filteredPayments = payments
+    .filter((p: any) => {
+      // Search filter
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        if (!(
+          p.orderId?.toString().includes(query) ||
+          p.extractedAmount?.toString().includes(query) ||
+          p.customerName?.toLowerCase().includes(query) ||
+          p.customerEmail?.toLowerCase().includes(query)
+        )) {
+          return false;
+        }
+      }
+
+      // Confidence filter
+      if (confidenceFilter !== 'all' && p.confidence) {
+        const conf = p.confidence;
+        if (confidenceFilter === 'high' && conf < 0.8) return false;
+        if (confidenceFilter === 'medium' && (conf < 0.5 || conf >= 0.8)) return false;
+        if (confidenceFilter === 'low' && conf >= 0.5) return false;
+      }
+
+      // Verification filter
+      if (verificationFilter === 'verified' && !p.proofVerified) return false;
+      if (verificationFilter === 'unverified' && p.proofVerified) return false;
+
+      return true;
+    })
+    .sort((a: any, b: any) => {
+      let compareValue = 0;
+      if (sortBy === 'date') {
+        compareValue = new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+      } else if (sortBy === 'confidence') {
+        compareValue = (a.confidence || 0) - (b.confidence || 0);
+      } else if (sortBy === 'amount') {
+        compareValue = (a.extractedAmount || 0) - (b.extractedAmount || 0);
+      }
+      return sortOrder === 'desc' ? -compareValue : compareValue;
+    });
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -92,6 +139,143 @@ export default function OCRExtractionReview() {
         ))}
       </div>
 
+      {/* Filter and Sort Controls */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '24px', padding: '16px', backgroundColor: '#F5F5F5', borderRadius: '8px' }}>
+        {/* Search Input */}
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '6px', color: '#666' }}>Search</label>
+          <input
+            type="text"
+            placeholder="Order ID, Amount, Name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '14px',
+              boxSizing: 'border-box'
+            }}
+          />
+        </div>
+
+        {/* Confidence Filter */}
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '6px', color: '#666' }}>Confidence</label>
+          <select
+            value={confidenceFilter}
+            onChange={(e) => setConfidenceFilter(e.target.value as any)}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '14px',
+              boxSizing: 'border-box'
+            }}
+          >
+            <option value="all">All Confidence Levels</option>
+            <option value="high">High (80%+)</option>
+            <option value="medium">Medium (50-80%)</option>
+            <option value="low">Low (&lt;50%)</option>
+          </select>
+        </div>
+
+        {/* Verification Filter */}
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '6px', color: '#666' }}>Verification Status</label>
+          <select
+            value={verificationFilter}
+            onChange={(e) => setVerificationFilter(e.target.value as any)}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '14px',
+              boxSizing: 'border-box'
+            }}
+          >
+            <option value="all">All Statuses</option>
+            <option value="verified">Verified</option>
+            <option value="unverified">Unverified</option>
+          </select>
+        </div>
+
+        {/* Sort By */}
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '6px', color: '#666' }}>Sort By</label>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '14px',
+              boxSizing: 'border-box'
+            }}
+          >
+            <option value="date">Date</option>
+            <option value="confidence">Confidence Score</option>
+            <option value="amount">Amount</option>
+          </select>
+        </div>
+
+        {/* Sort Order */}
+        <div>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '6px', color: '#666' }}>Order</label>
+          <select
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as any)}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              border: '1px solid #DDD',
+              borderRadius: '4px',
+              fontSize: '14px',
+              boxSizing: 'border-box'
+            }}
+          >
+            <option value="desc">Descending</option>
+            <option value="asc">Ascending</option>
+          </select>
+        </div>
+
+        {/* Reset Filters */}
+        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setConfidenceFilter('all');
+              setVerificationFilter('all');
+              setSortBy('date');
+              setSortOrder('desc');
+            }}
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              backgroundColor: '#E0E0E0',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: '600',
+              color: '#333'
+            }}
+          >
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      {/* Results Count */}
+      <div style={{ marginBottom: '16px', fontSize: '14px', color: '#666' }}>
+        Showing {filteredPayments.length} of {payments.length} results
+      </div>
+
       {/* Loading State */}
       {isLoading && (
         <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
@@ -106,8 +290,15 @@ export default function OCRExtractionReview() {
         </div>
       )}
 
+      {/* Empty Filtered Results */}
+      {!isLoading && payments.length > 0 && filteredPayments.length === 0 && (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+          No results match your filters. Try adjusting your search criteria.
+        </div>
+      )}
+
       {/* Payments Table */}
-      {!isLoading && payments.length > 0 && (
+      {!isLoading && filteredPayments.length > 0 && (
         <div style={{ overflowX: 'auto', marginBottom: '24px' }}>
           <table style={{
             width: '100%',
@@ -125,7 +316,7 @@ export default function OCRExtractionReview() {
               </tr>
             </thead>
             <tbody>
-              {payments.map((item: any, idx: number) => (
+              {filteredPayments.map((item: any, idx: number) => (
                 <tr key={idx} style={{ borderBottom: '1px solid #E0E0E0' }}>
                   <td style={{ padding: '12px' }}>#{item.payment?.orderId}</td>
                   <td style={{ padding: '12px' }}>R {item.payment?.amount}</td>
