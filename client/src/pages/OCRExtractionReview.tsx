@@ -11,6 +11,8 @@ export default function OCRExtractionReview() {
   const [confidenceFilter, setConfidenceFilter] = useState<'all' | 'high' | 'medium' | 'low'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [verificationFilter, setVerificationFilter] = useState<'all' | 'verified' | 'unverified'>('all');
+  const [showCorrectionForm, setShowCorrectionForm] = useState(false);
+  const [correctionData, setCorrectionData] = useState({ amount: '', date: '', notes: '' });
 
   const pendingQuery = trpc.payment.getPendingExtractions.useQuery();
   const historyQuery = trpc.payment.getExtractionHistory.useQuery(
@@ -18,6 +20,7 @@ export default function OCRExtractionReview() {
     { enabled: historyTab !== 'pending' }
   );
   const extractMutation = trpc.payment.extractPaymentDetails.useMutation();
+  const correctMutation = trpc.payment.correctOCRExtraction.useMutation();
 
   const handleExtract = (orderId: number) => {
     setExtracting(true);
@@ -498,6 +501,109 @@ export default function OCRExtractionReview() {
                 </div>
               </div>
             </div>
+
+            {/* Manual Correction Form */}
+            {selectedPayment.payment?.extractionConfidence < 0.8 && selectedPayment.payment?.extractionStatus !== 'pending' && (
+              <div style={{ marginBottom: '24px', padding: '16px', background: '#FFF3CD', borderRadius: '4px', border: '1px solid #FFE69C' }}>
+                <h4 style={{ fontSize: '13px', fontWeight: '700', marginBottom: '12px', color: '#856404' }}>Manual Correction</h4>
+                
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '4px', color: '#666' }}>Corrected Amount (R)</label>
+                  <input
+                    type="number"
+                    value={correctionData.amount}
+                    onChange={(e) => setCorrectionData({ ...correctionData, amount: e.target.value })}
+                    placeholder={selectedPayment.payment?.extractedAmount || '0'}
+                    style={{
+                      width: '100%',
+                      padding: '8px',
+                      border: '1px solid #DDD',
+                      borderRadius: '4px',
+                      fontSize: '13px',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '4px', color: '#666' }}>Corrected Date</label>
+                  <input
+                    type="date"
+                    value={correctionData.date}
+                    onChange={(e) => setCorrectionData({ ...correctionData, date: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '8px',
+                      border: '1px solid #DDD',
+                      borderRadius: '4px',
+                      fontSize: '13px',
+                      boxSizing: 'border-box'
+                    }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', marginBottom: '4px', color: '#666' }}>Correction Notes</label>
+                  <textarea
+                    value={correctionData.notes}
+                    onChange={(e) => setCorrectionData({ ...correctionData, notes: e.target.value })}
+                    placeholder="Explain why this correction was needed..."
+                    style={{
+                      width: '100%',
+                      padding: '8px',
+                      border: '1px solid #DDD',
+                      borderRadius: '4px',
+                      fontSize: '13px',
+                      boxSizing: 'border-box',
+                      minHeight: '60px',
+                      fontFamily: 'inherit'
+                    }}
+                  />
+                </div>
+
+                <button
+                  onClick={() => {
+                    if (!correctionData.amount || !correctionData.date) {
+                      alert('Please fill in amount and date');
+                      return;
+                    }
+                    correctMutation.mutate(
+                      {
+                        orderId: selectedPayment.payment.orderId,
+                        correctedAmount: parseFloat(correctionData.amount),
+                        correctedDate: correctionData.date,
+                        correctionNotes: correctionData.notes
+                      },
+                      {
+                        onSuccess: () => {
+                          alert('Correction submitted successfully');
+                          setSelectedPayment(null);
+                          setCorrectionData({ amount: '', date: '', notes: '' });
+                          historyQuery.refetch();
+                        },
+                        onError: (error) => {
+                          alert(`Correction failed: ${error.message}`);
+                        }
+                      }
+                    );
+                  }}
+                  disabled={correctMutation.isPending}
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    background: correctMutation.isPending ? '#CCC' : '#FFC107',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: correctMutation.isPending ? 'not-allowed' : 'pointer',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    color: '#000'
+                  }}
+                >
+                  {correctMutation.isPending ? 'Submitting...' : 'Submit Correction'}
+                </button>
+              </div>
+            )}
 
             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
               <button

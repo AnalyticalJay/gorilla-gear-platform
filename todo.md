@@ -145,7 +145,7 @@
 - [x] Implement structured JSON schema for extraction (amount, date, confidence)
 - [x] Add validation logic to compare extracted vs. order details
 - [x] Create admin UI to review extraction results and confidence scores
-- [ ] Add manual correction capability for low-confidence extractions
+- [x] Add manual correction capability for low-confidence extractions
 
 ## Phase 10: OCR Extraction History & Manual Correction
 - [x] Add backend query to list OCR extraction results by status (success/manual_review/failed)

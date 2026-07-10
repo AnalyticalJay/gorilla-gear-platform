@@ -473,6 +473,42 @@ export const appRouter = router({
         const failed = await db.getPaymentExtractionsByStatus("failed");
         return { success, manual_review: manual, failed };
       }),
+    correctOCRExtraction: adminProcedure
+      .input(z.object({
+        orderId: z.number(),
+        correctedAmount: z.number(),
+        correctedDate: z.string(),
+        correctionNotes: z.string().optional()
+      }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
+        
+        try {
+          const paymentData = await db.getPaymentWithExtraction(input.orderId);
+          if (!paymentData?.payment) {
+            throw new TRPCError({ code: "NOT_FOUND", message: "Payment not found" });
+          }
+
+          await db.updatePaymentExtraction(
+            input.orderId,
+            input.correctedAmount.toString(),
+            input.correctedDate,
+            1.0,
+            'success',
+            `Manually corrected by admin ${ctx.user.id}: ${input.correctionNotes || 'No notes'}`
+          );
+
+          await notifyOwner({
+            title: "OCR Extraction Corrected",
+            content: `Order #${input.orderId}: Corrected amount to R${input.correctedAmount} on ${input.correctedDate}. Notes: ${input.correctionNotes || 'None'}`,
+          });
+
+          return { success: true, message: "OCR extraction corrected successfully" };
+        } catch (error) {
+          console.error('OCR correction error:', error);
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: error instanceof Error ? error.message : 'Correction failed' });
+        }
+      }),
   }),
   ambassadorMgmt: router({
     promoteToAmbassador: adminProcedure
