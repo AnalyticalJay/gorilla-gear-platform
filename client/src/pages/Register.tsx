@@ -719,11 +719,99 @@ export default function Register() {
 
                 {/* Submit Confirmation Step */}
                 {step === "submit" && (
-                  <div className="space-y-4">
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                      <p className="text-sm text-green-900">
-                        Your registration has been submitted successfully. You will receive a confirmation email shortly.
+                  <div className="space-y-6 text-center">
+                    {/* Success Animation */}
+                    <div className="flex justify-center py-8">
+                      <div className="relative w-24 h-24">
+                        {/* Outer circle pulse */}
+                        <div className="absolute inset-0 rounded-full bg-green-200 animate-pulse" />
+                        {/* Middle circle */}
+                        <div className="absolute inset-2 rounded-full bg-green-100" />
+                        {/* Checkmark icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <CheckCircle className="w-16 h-16 text-green-600" style={{
+                            animation: 'bounce 0.6s ease-in-out 0.1s'
+                          }} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Success Message */}
+                    <div className="space-y-2">
+                      <h3 className="text-2xl font-bold text-green-700">Registration Submitted!</h3>
+                      <p className="text-muted-foreground">
+                        Your application has been successfully submitted.
                       </p>
+                    </div>
+
+                    {/* Confirmation Details */}
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 space-y-3 text-left">
+                      <h4 className="font-semibold text-blue-900 flex items-center gap-2">
+                        <CheckCircle2 className="w-5 h-5" />
+                        What Happens Next
+                      </h4>
+                      <ul className="space-y-2 text-sm text-blue-900">
+                        <li className="flex gap-3">
+                          <span className="font-bold text-blue-600">1.</span>
+                          <span>Confirmation email sent to <strong>{formData.email}</strong></span>
+                        </li>
+                        <li className="flex gap-3">
+                          <span className="font-bold text-blue-600">2.</span>
+                          <span>Our team will review your application within 2-3 business days</span>
+                        </li>
+                        <li className="flex gap-3">
+                          <span className="font-bold text-blue-600">3.</span>
+                          <span>You'll receive an approval or follow-up email</span>
+                        </li>
+                        <li className="flex gap-3">
+                          <span className="font-bold text-blue-600">4.</span>
+                          <span>Once approved, you can start browsing and ordering products</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* Application Summary */}
+                    <div className="bg-muted p-4 rounded-lg space-y-2 text-left">
+                      <h4 className="font-semibold mb-3">Application Summary</h4>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <p className="text-xs text-muted-foreground">Name</p>
+                          <p className="font-medium">{formData.firstName} {formData.lastName}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Email</p>
+                          <p className="font-medium">{formData.email}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Phone</p>
+                          <p className="font-medium">{formData.phone}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Company</p>
+                          <p className="font-medium">{formData.company || "N/A"}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          navigate("/");
+                        }}
+                        className="w-full sm:flex-1"
+                      >
+                        Back to Home
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          navigate("/catalogue");
+                        }}
+                        className="w-full sm:flex-1"
+                      >
+                        Browse Products
+                      </Button>
                     </div>
                   </div>
                 )}
