@@ -9,7 +9,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { ArrowRight, ArrowLeft, CheckCircle, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 
-type RegistrationStep = "personal" | "address" | "terms" | "submit" | "pending";
+type RegistrationStep = "personal" | "address" | "terms" | "review" | "submit" | "pending";
 
 interface RegistrationData {
   firstName: string;
@@ -290,6 +290,8 @@ export default function Register() {
     } else if (step === "address" && validateAddress()) {
       setStep("terms");
     } else if (step === "terms" && validateTerms()) {
+      setStep("review");
+    } else if (step === "review") {
       setStep("submit");
     }
   };
@@ -297,7 +299,8 @@ export default function Register() {
   const handleBack = () => {
     if (step === "address") setStep("personal");
     else if (step === "terms") setStep("address");
-    else if (step === "submit") setStep("terms");
+    else if (step === "review") setStep("terms");
+    else if (step === "submit") setStep("review");
   };
 
   const handleSubmit = async () => {
@@ -327,9 +330,10 @@ export default function Register() {
     personal: 1,
     address: 2,
     terms: 3,
-    submit: 4,
-    pending: 5,
-  }[step];
+    review: 4,
+    submit: 5,
+    pending: 6,
+  }[step] || 0;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -353,7 +357,7 @@ export default function Register() {
           {/* Progress Indicator */}
           <div className="mb-8">
             <div className="flex items-center justify-between">
-              {[1, 2, 3, 4].map((num) => (
+              {[1, 2, 3, 4, 5].map((num) => (
                 <div key={num} className="flex items-center">
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${
@@ -364,7 +368,7 @@ export default function Register() {
                   >
                     {num}
                   </div>
-                  {num < 4 && (
+                  {num < 5 && (
                     <div
                       className={`h-1 w-12 mx-2 ${
                         num < stepNumber ? "bg-accent" : "bg-border"
@@ -418,7 +422,8 @@ export default function Register() {
                   {step === "personal" && "Personal Details"}
                   {step === "address" && "Address Information"}
                   {step === "terms" && "Terms & Conditions"}
-                  {step === "submit" && "Review & Submit"}
+                  {step === "review" && "Review Your Information"}
+                  {step === "submit" && "Submission Complete"}
                 </h2>
 
                 {/* Personal Details Step */}
@@ -618,40 +623,108 @@ export default function Register() {
                 )}
 
                 {/* Review Step */}
-                {step === "submit" && (
-                  <div className="space-y-4">
-                    <div className="bg-muted p-4 rounded-lg space-y-2">
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium">Name:</span>
-                        <span className="text-sm">
-                          {formData.firstName} {formData.lastName}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium">Email:</span>
-                        <span className="text-sm">{formData.email}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium">Phone:</span>
-                        <span className="text-sm">{formData.phone}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium">Company:</span>
-                        <span className="text-sm">
-                          {formData.company || "N/A"}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm font-medium">Address:</span>
-                        <span className="text-sm">
-                          {formData.addressLine1}, {formData.city}
-                        </span>
+                {step === "review" && (
+                  <div className="space-y-6">
+                    {/* Personal Information Section */}
+                    <div>
+                      <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        Personal Information
+                      </h3>
+                      <div className="bg-muted p-4 rounded-lg space-y-3">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-xs text-muted-foreground font-medium">First Name</p>
+                            <p className="text-sm font-medium">{formData.firstName}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground font-medium">Last Name</p>
+                            <p className="text-sm font-medium">{formData.lastName}</p>
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground font-medium">Email</p>
+                          <p className="text-sm font-medium">{formData.email}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground font-medium">Phone</p>
+                          <p className="text-sm font-medium">{formData.phone}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground font-medium">Company</p>
+                          <p className="text-sm font-medium">{formData.company || "Not provided"}</p>
+                        </div>
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      Please review your information above. Click submit to
-                      complete your registration.
-                    </p>
+
+                    {/* Address Information Section */}
+                    <div>
+                      <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        Address Information
+                      </h3>
+                      <div className="bg-muted p-4 rounded-lg space-y-3">
+                        <div>
+                          <p className="text-xs text-muted-foreground font-medium">Street Address</p>
+                          <p className="text-sm font-medium">{formData.addressLine1}</p>
+                        </div>
+                        {formData.addressLine2 && (
+                          <div>
+                            <p className="text-xs text-muted-foreground font-medium">Apartment / Suite</p>
+                            <p className="text-sm font-medium">{formData.addressLine2}</p>
+                          </div>
+                        )}
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-xs text-muted-foreground font-medium">City</p>
+                            <p className="text-sm font-medium">{formData.city}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground font-medium">Province</p>
+                            <p className="text-sm font-medium">{formData.province}</p>
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground font-medium">Postal Code</p>
+                          <p className="text-sm font-medium">{formData.postalCode}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Terms Confirmation Section */}
+                    <div>
+                      <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        Confirmations
+                      </h3>
+                      <div className="bg-muted p-4 rounded-lg space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">Age Confirmed (18+)</span>
+                          <span className="text-sm font-medium text-green-600">✓ Yes</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">Terms Accepted</span>
+                          <span className="text-sm font-medium text-green-600">✓ Yes</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <p className="text-sm text-blue-900">
+                        Please review all information above. Once submitted, your application will be sent to our team for approval.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Submit Confirmation Step */}
+                {step === "submit" && (
+                  <div className="space-y-4">
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                      <p className="text-sm text-green-900">
+                        Your registration has been submitted successfully. You will receive a confirmation email shortly.
+                      </p>
+                    </div>
                   </div>
                 )}
 
@@ -668,31 +741,30 @@ export default function Register() {
                   </Button>
                   {step !== "submit" ? (
                     <Button
-                      onClick={handleNext}
+                      onClick={step === "review" ? handleSubmit : handleNext}
+                      disabled={step === "review" && registerMutation.isPending}
                       className="w-full sm:w-auto sm:ml-auto"
                     >
-                      Next
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={handleSubmit}
-                      disabled={registerMutation.isPending}
-                      className="w-full sm:w-auto sm:ml-auto"
-                    >
-                      {registerMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Submitting...
-                        </>
+                      {step === "review" ? (
+                        registerMutation.isPending ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Submitting...
+                          </>
+                        ) : (
+                          <>
+                            Submit Application
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                          </>
+                        )
                       ) : (
                         <>
-                          Submit
+                          Next
                           <ArrowRight className="ml-2 h-4 w-4" />
                         </>
                       )}
                     </Button>
-                  )}
+                  ) : null}
                 </div>
               </>
             )}
