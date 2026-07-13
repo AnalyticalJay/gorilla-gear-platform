@@ -663,17 +663,18 @@ export default function Landing() {
                     top: '-16px',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    background: '#00FF00',
-                    color: '#1a1a1a',
+                    background: 'linear-gradient(135deg, #8B1538 0%, #D4A574 100%)',
+                    color: '#FFFFFF',
                     width: '48px',
                     height: '48px',
                     borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontWeight: '900',
+                    fontWeight: '950',
                     fontSize: '20px',
-                    letterSpacing: '1px'
+                    letterSpacing: '1px',
+                    boxShadow: '0 4px 12px rgba(139, 21, 56, 0.4)'
                   }}>
                     {item.step}
                   </div>
