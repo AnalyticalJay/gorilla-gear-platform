@@ -713,10 +713,12 @@ export default function Landing() {
               onMouseEnter={(e) => {
                 const arrow = e.currentTarget.querySelector('.arrow-icon') as HTMLElement;
                 if (arrow) arrow.style.transform = 'translateX(4px)';
+                e.currentTarget.style.boxShadow = '0 12px 40px rgba(139, 21, 56, 0.6), 0 0 30px rgba(212, 165, 116, 0.4)';
               }}
               onMouseLeave={(e) => {
                 const arrow = e.currentTarget.querySelector('.arrow-icon') as HTMLElement;
                 if (arrow) arrow.style.transform = 'translateX(0)';
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(139, 21, 56, 0.3)';
               }}>
                 START YOUR JOURNEY
                 <span className="arrow-icon" style={{
