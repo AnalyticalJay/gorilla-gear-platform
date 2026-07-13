@@ -492,14 +492,15 @@ export default function Landing() {
         }}>
           <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
             <h2 style={{ 
-              fontSize: isMobile ? '24px' : '28px', 
-              fontWeight: '700', 
+              fontSize: isMobile ? '28px' : '48px', 
+              fontWeight: '900', 
               textAlign: 'center', 
-              marginBottom: isMobile ? '32px' : '48px',
-              background: 'linear-gradient(90deg, #00FF00 0%, #00FF00 50%, #FFFFFF 50%, #FFFFFF 100%)',
+              marginBottom: isMobile ? '48px' : '80px',
+              background: 'linear-gradient(135deg, #00FF00 0%, #00FFFF 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text'
+              backgroundClip: 'text',
+              letterSpacing: '2px'
             }}>
               TRUSTED PREMIUM BRANDS
             </h2>
