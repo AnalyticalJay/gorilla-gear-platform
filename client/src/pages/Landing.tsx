@@ -537,7 +537,7 @@ export default function Landing() {
                 { name: 'INJECTABLES', image: '/manus-storage/Injectables_92d9e1af.png' },
                 { name: 'SARMS', image: '/manus-storage/SARMS_d17e3d36.png' },
                 { name: 'PEPTIDES', image: '/manus-storage/peptides_ad793cc3.png' },
-                { name: 'OTHER', image: null }
+                { name: 'PHARMACEUTICALS', image: '/manus-storage/images(47)_bcd3cd00.jpg' }
               ].map((category, idx) => (
                 <div key={idx} style={{
                   height: isMobile ? '120px' : '150px',
