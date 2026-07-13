@@ -492,20 +492,24 @@ export default function Landing() {
               gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : isTablet ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)',
               gap: isMobile ? '12px' : '20px'
             }}>
-              {['KEIFEI PHARMACEUTICALS', 'OUROBOROS LABS', 'COOPER PHARMACEUTICALS', 'NOVA LABS', 'HD LABS', 'UPA LABS'].map((brand, idx) => (
+              {[
+                { logo: '/manus-storage/KeifeiLabs_f43f1ae5.webp', alt: 'Keifei Labs' },
+                { logo: '/manus-storage/Ourobroslabs_ab9acda7.jpg', alt: 'Ouroboros Labs' },
+                { logo: '/manus-storage/Cooperpharma_6c233c01.png', alt: 'Cooper Pharma' },
+                { logo: '/manus-storage/NovaLabs_785cd80d.webp', alt: 'Nova Labs' },
+                { logo: '/manus-storage/HDLABS_13291a0b.webp', alt: 'HD Labs' }
+              ].map((brand, idx) => (
                 <div key={idx} style={{
-                  height: isMobile ? '60px' : '80px',
+                  height: isMobile ? '80px' : '120px',
                   background: '#FFFFFF',
                   border: '1px solid #E0E0E0',
                   borderRadius: '8px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: isMobile ? '12px' : '14px',
-                  fontWeight: '700',
-                  color: '#666666'
+                  padding: '12px'
                 }}>
-                  {brand}
+                  <img src={brand.logo} alt={brand.alt} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
                 </div>
               ))}
             </div>
