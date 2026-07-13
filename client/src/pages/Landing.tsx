@@ -655,10 +655,14 @@ export default function Landing() {
         {/* CTA SECTION */}
         <section style={{
           padding: isMobile ? '40px 16px' : '80px 24px',
-          background: '#000000',
-          color: '#FFFFFF'
+          background: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/manus-storage/1146915-1920x1200-desktop-hd-bodybuilding-wallpaper-photo_6412886f.jpg')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+          color: '#FFFFFF',
+          position: 'relative'
         }}>
-          <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center' }}>
+          <div style={{ maxWidth: '1000px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
             <h2 style={{ fontSize: isMobile ? '24px' : '36px', fontWeight: '700', marginBottom: '12px', color: '#FFFFFF' }}>
               READY TO FUEL YOUR POTENTIAL?
             </h2>
