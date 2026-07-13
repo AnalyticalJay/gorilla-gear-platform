@@ -536,7 +536,7 @@ export default function Landing() {
                 { name: 'ORALS', image: '/manus-storage/Oralsanabolics_546cd746.jpg' },
                 { name: 'INJECTABLES', image: '/manus-storage/Injectables_92d9e1af.png' },
                 { name: 'SARMS', image: null },
-                { name: 'PEPTIDES', image: null },
+                { name: 'PEPTIDES', image: '/manus-storage/peptides_ad793cc3.png' },
                 { name: 'OTHER', image: null }
               ].map((category, idx) => (
                 <div key={idx} style={{
