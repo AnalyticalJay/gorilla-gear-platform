@@ -685,6 +685,31 @@ export default function Landing() {
                 </div>
               ))}
             </div>
+            
+            {/* CTA Button Below How It Works */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'center',
+              marginTop: isMobile ? '48px' : '64px',
+              marginBottom: isMobile ? '32px' : '48px'
+            }}>
+              <button onClick={() => window.location.href = '/register'} style={{
+                background: 'linear-gradient(135deg, #8B1538 0%, #D4A574 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                padding: isMobile ? '16px 32px' : '18px 48px',
+                fontSize: isMobile ? '14px' : '16px',
+                fontWeight: '900',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                boxShadow: '0 8px 24px rgba(139, 21, 56, 0.3)',
+                letterSpacing: '1px',
+                textTransform: 'uppercase'
+              }}>
+                START YOUR JOURNEY
+              </button>
+            </div>
           </div>
         </section>
 
