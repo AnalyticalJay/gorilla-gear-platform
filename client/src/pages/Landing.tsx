@@ -533,7 +533,7 @@ export default function Landing() {
               gap: isMobile ? '12px' : '20px'
             }}>
               {[
-                { name: 'ORALS', image: '/manus-storage/Orals_d613afe9.jpg' },
+                { name: 'ORALS', image: '/manus-storage/Oralsanabolics_546cd746.jpg' },
                 { name: 'INJECTABLES', image: '/manus-storage/Injectables_92d9e1af.png' },
                 { name: 'SARMS', image: null },
                 { name: 'PEPTIDES', image: null },
