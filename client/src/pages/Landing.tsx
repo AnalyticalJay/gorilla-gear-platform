@@ -501,9 +501,7 @@ export default function Landing() {
               ].map((brand, idx) => (
                 <div key={idx} style={{
                   height: isMobile ? '80px' : '120px',
-                  background: '#FFFFFF',
-                  border: '1px solid #E0E0E0',
-                  borderRadius: '8px',
+                  background: 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
