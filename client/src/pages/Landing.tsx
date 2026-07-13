@@ -639,6 +639,154 @@ export default function Landing() {
               gap: isMobile ? '24px' : '32px',
               position: 'relative'
             }}>
+              {/* Mobile Vertical Connector Line */}
+              {isMobile && (
+                <div style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '0',
+                  width: '2px',
+                  height: '100%',
+                  background: 'linear-gradient(180deg, transparent 0%, #D4A574 10%, #8B1538 50%, #D4A574 90%, transparent 100%)',
+                  transform: 'translateX(-50%)',
+                  zIndex: 0
+                }} />
+              )}
+              
+              {/* Desktop Animated Arrows */}
+              {!isMobile && !isTablet && (
+                <>
+                  {/* Arrow 1->2 */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '25%',
+                    width: '20%',
+                    height: '2px',
+                    background: 'linear-gradient(90deg, #D4A574 0%, #8B1538 50%, #D4A574 100%)',
+                    transform: 'translateY(-50%)',
+                    zIndex: 0,
+                    animation: 'flowArrow 2s ease-in-out infinite'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      right: '-8px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '0',
+                      height: '0',
+                      borderLeft: '8px solid #D4A574',
+                      borderTop: '5px solid transparent',
+                      borderBottom: '5px solid transparent'
+                    }} />
+                  </div>
+                  
+                  {/* Arrow 2->3 */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    width: '20%',
+                    height: '2px',
+                    background: 'linear-gradient(90deg, #D4A574 0%, #8B1538 50%, #D4A574 100%)',
+                    transform: 'translateY(-50%)',
+                    zIndex: 0,
+                    animation: 'flowArrow 2s ease-in-out infinite 0.4s'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      right: '-8px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '0',
+                      height: '0',
+                      borderLeft: '8px solid #D4A574',
+                      borderTop: '5px solid transparent',
+                      borderBottom: '5px solid transparent'
+                    }} />
+                  </div>
+                  
+                  {/* Arrow 3->4 */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '75%',
+                    width: '20%',
+                    height: '2px',
+                    background: 'linear-gradient(90deg, #D4A574 0%, #8B1538 50%, #D4A574 100%)',
+                    transform: 'translateY(-50%)',
+                    zIndex: 0,
+                    animation: 'flowArrow 2s ease-in-out infinite 0.8s'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      right: '-8px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '0',
+                      height: '0',
+                      borderLeft: '8px solid #D4A574',
+                      borderTop: '5px solid transparent',
+                      borderBottom: '5px solid transparent'
+                    }} />
+                  </div>
+                </>
+              )}
+              
+              {/* Tablet Vertical Arrows */}
+              {isTablet && (
+                <>
+                  {/* Arrow 1->3 (down) */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    width: '2px',
+                    height: '40px',
+                    background: 'linear-gradient(180deg, #D4A574 0%, #8B1538 50%, #D4A574 100%)',
+                    transform: 'translate(-50%, 0)',
+                    zIndex: 0,
+                    animation: 'flowArrowVertical 2s ease-in-out infinite'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      bottom: '-8px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      width: '0',
+                      height: '0',
+                      borderTop: '8px solid #D4A574',
+                      borderLeft: '5px solid transparent',
+                      borderRight: '5px solid transparent'
+                    }} />
+                  </div>
+                  
+                  {/* Arrow 2->4 (down) */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '50%',
+                    right: '25%',
+                    width: '2px',
+                    height: '40px',
+                    background: 'linear-gradient(180deg, #D4A574 0%, #8B1538 50%, #D4A574 100%)',
+                    transform: 'translate(50%, 0)',
+                    zIndex: 0,
+                    animation: 'flowArrowVertical 2s ease-in-out infinite 0.4s'
+                  }}>
+                    <div style={{
+                      position: 'absolute',
+                      bottom: '-8px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      width: '0',
+                      height: '0',
+                      borderTop: '8px solid #D4A574',
+                      borderLeft: '5px solid transparent',
+                      borderRight: '5px solid transparent'
+                    }} />
+                  </div>
+                </>
+              )}
               {[
                 { icon: '/manus-storage/icon-how-it-works-1_5abc1e0d.png', title: 'APPLY', desc: 'Complete our membership application form', step: '01' },
                 { icon: '/manus-storage/icon-how-it-works-2_10caf63c.png', title: 'VERIFY', desc: 'We verify your business details', step: '02' },
