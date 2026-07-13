@@ -654,8 +654,17 @@ export default function Landing() {
                   textAlign: 'center',
                   position: 'relative',
                   transition: 'all 0.3s ease',
-                  transform: 'translateY(0)',
-                  boxShadow: '0 0 20px rgba(212, 165, 116, 0.15)'
+                  transform: 'translateY(0) scale(1)',
+                  boxShadow: '0 0 20px rgba(212, 165, 116, 0.15)',
+                  cursor: 'pointer'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-8px) scale(1.05)';
+                  e.currentTarget.style.boxShadow = '0 12px 40px rgba(139, 21, 56, 0.4), 0 0 30px rgba(212, 165, 116, 0.3)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                  e.currentTarget.style.boxShadow = '0 0 20px rgba(212, 165, 116, 0.15)';
                 }}>
                   {/* Step Number */}
                   <div style={{
