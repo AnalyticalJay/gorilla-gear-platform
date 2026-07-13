@@ -705,9 +705,25 @@ export default function Landing() {
                 transition: 'all 0.3s ease',
                 boxShadow: '0 8px 24px rgba(139, 21, 56, 0.3)',
                 letterSpacing: '1px',
-                textTransform: 'uppercase'
+                textTransform: 'uppercase',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px'
+              }}
+              onMouseEnter={(e) => {
+                const arrow = e.currentTarget.querySelector('.arrow-icon') as HTMLElement;
+                if (arrow) arrow.style.transform = 'translateX(4px)';
+              }}
+              onMouseLeave={(e) => {
+                const arrow = e.currentTarget.querySelector('.arrow-icon') as HTMLElement;
+                if (arrow) arrow.style.transform = 'translateX(0)';
               }}>
                 START YOUR JOURNEY
+                <span className="arrow-icon" style={{
+                  display: 'inline-block',
+                  transition: 'transform 0.3s ease',
+                  fontSize: '18px'
+                }}>→</span>
               </button>
             </div>
           </div>
