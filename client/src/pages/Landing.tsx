@@ -425,28 +425,16 @@ export default function Landing() {
 
             {/* Right Image */}
             {!isMobile && (
-              <div style={{
-                height: '500px',
-                background: '#F5F5F5',
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-                padding: '20px'
-              }}>
-                <img 
-                  src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
-                  alt="Gorilla Gear Nutrition - Premium Supplements" 
-                  style={{
-                    width: '100%',
-                    height: 'auto',
-                    maxHeight: '100%',
-                    objectFit: 'contain',
-                    borderRadius: '8px'
-                  }}
-                />
-              </div>
+              <img 
+                src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
+                alt="Gorilla Gear Nutrition - Premium Supplements" 
+                style={{
+                  width: '100%',
+                  height: 'auto',
+                  maxHeight: '500px',
+                  objectFit: 'contain'
+                }}
+              />
             )}
           </div>
         </section>
