@@ -613,37 +613,72 @@ export default function Landing() {
 
         {/* HOW IT WORKS */}
         <section style={{
-          padding: isMobile ? '40px 16px' : '80px 24px',
-          background: '#F5F5F5',
-          borderTop: '1px solid #E0E0E0',
-          borderBottom: '1px solid #E0E0E0'
+          padding: isMobile ? '60px 16px' : '100px 24px',
+          background: '#1a1a1a',
+          position: 'relative'
         }}>
           <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: isMobile ? '24px' : '36px', fontWeight: '700', textAlign: 'center', marginBottom: isMobile ? '32px' : '60px', color: '#000000' }}>
+            <h2 style={{ 
+              fontSize: isMobile ? '28px' : '48px', 
+              fontWeight: '900', 
+              textAlign: 'center', 
+              marginBottom: isMobile ? '48px' : '80px',
+              background: 'linear-gradient(135deg, #00FF00 0%, #00FFFF 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              letterSpacing: '2px'
+            }}>
               HOW IT WORKS
             </h2>
             
             <div style={{
               display: 'grid',
               gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-              gap: isMobile ? '16px' : '20px'
+              gap: isMobile ? '24px' : '32px',
+              position: 'relative'
             }}>
               {[
-                { icon: '/manus-storage/icon-how-it-works-1_5abc1e0d.png', title: 'APPLY', desc: 'Complete our membership application form' },
-                { icon: '/manus-storage/icon-how-it-works-2_10caf63c.png', title: 'VERIFY', desc: 'We verify your business details' },
-                { icon: '/manus-storage/icon-how-it-works-3_242953de.png', title: 'APPROVE', desc: 'Get instant access to wholesale pricing' },
-                { icon: '/manus-storage/icon-how-it-works-4_f4f70bda.png', title: 'SHOP', desc: 'Browse and order from our catalogue' }
+                { icon: '/manus-storage/icon-how-it-works-1_5abc1e0d.png', title: 'APPLY', desc: 'Complete our membership application form', step: '01' },
+                { icon: '/manus-storage/icon-how-it-works-2_10caf63c.png', title: 'VERIFY', desc: 'We verify your business details', step: '02' },
+                { icon: '/manus-storage/icon-how-it-works-3_242953de.png', title: 'APPROVE', desc: 'Get instant access to wholesale pricing', step: '03' },
+                { icon: '/manus-storage/icon-how-it-works-4_f4f70bda.png', title: 'SHOP', desc: 'Browse and order from our catalogue', step: '04' }
               ].map((item, idx) => (
                 <div key={idx} style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #E0E0E0',
-                  borderRadius: '8px',
-                  padding: isMobile ? '20px' : '28px',
-                  textAlign: 'center'
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  border: '2px solid #00FF00',
+                  borderRadius: '12px',
+                  padding: isMobile ? '32px 20px' : '40px 28px',
+                  textAlign: 'center',
+                  position: 'relative',
+                  transition: 'all 0.3s ease',
+                  transform: 'translateY(0)',
+                  boxShadow: '0 0 20px rgba(0, 255, 0, 0.1)'
                 }}>
-                  <img src={item.icon} alt={item.title} style={{ height: isMobile ? '40px' : '48px', width: isMobile ? '40px' : '48px', margin: '0 auto 16px', objectFit: 'contain' }} />
-                  <h3 style={{ fontWeight: '700', fontSize: isMobile ? '13px' : '14px', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</h3>
-                  <p style={{ fontSize: isMobile ? '12px' : '13px', color: '#999999' }}>{item.desc}</p>
+                  {/* Step Number */}
+                  <div style={{
+                    position: 'absolute',
+                    top: '-16px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    background: '#00FF00',
+                    color: '#1a1a1a',
+                    width: '48px',
+                    height: '48px',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: '900',
+                    fontSize: '20px',
+                    letterSpacing: '1px'
+                  }}>
+                    {item.step}
+                  </div>
+                  
+                  <img src={item.icon} alt={item.title} style={{ height: isMobile ? '52px' : '64px', width: isMobile ? '52px' : '64px', margin: '16px auto 24px', objectFit: 'contain', filter: 'brightness(1.2)' }} />
+                  <h3 style={{ fontWeight: '900', fontSize: isMobile ? '16px' : '18px', marginBottom: '12px', color: '#00FF00', letterSpacing: '1px' }}>{item.title}</h3>
+                  <p style={{ fontSize: isMobile ? '13px' : '14px', color: '#CCCCCC', lineHeight: '1.6' }}>{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -652,9 +687,9 @@ export default function Landing() {
 
 
         {/* TESTIMONIALS */}
-        <section style={{ padding: isMobile ? '40px 16px' : '80px 24px', background: '#FFFFFF' }}>
+        <section style={{ padding: isMobile ? '60px 16px' : '100px 24px', background: '#FFFFFF' }}>
           <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: isMobile ? '24px' : '36px', fontWeight: '700', textAlign: 'center', marginBottom: isMobile ? '32px' : '60px', color: '#000000' }}>
+            <h2 style={{ fontSize: isMobile ? '28px' : '48px', fontWeight: '900', textAlign: 'center', marginBottom: isMobile ? '48px' : '80px', color: '#000000', letterSpacing: '1px' }}>
               WHAT OUR MEMBERS SAY
             </h2>
             
