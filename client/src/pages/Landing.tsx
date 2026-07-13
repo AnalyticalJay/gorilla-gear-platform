@@ -424,18 +424,23 @@ export default function Landing() {
             </div>
 
             {/* Right Image */}
-            {!isMobile && (
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: isMobile ? '300px' : 'auto'
+            }}>
               <img 
                 src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
                 alt="Gorilla Gear Nutrition - Premium Supplements" 
                 style={{
-                  width: '100%',
+                  width: isMobile ? '100%' : '100%',
                   height: 'auto',
-                  maxHeight: '500px',
+                  maxHeight: isMobile ? '300px' : '500px',
                   objectFit: 'contain'
                 }}
               />
-            )}
+            </div>
           </div>
         </section>
 
