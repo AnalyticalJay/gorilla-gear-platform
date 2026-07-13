@@ -454,22 +454,21 @@ export default function Landing() {
               marginTop: isMobile ? '32px' : '60px'
             }}>
               {[
-                { icon: '/manus-storage/icon-exclusive-access_2b26e5b5.png', title: 'EXCLUSIVE ACCESS', desc: 'For approved members' },
-                { icon: '/manus-storage/icon-premium-quality_5556386c.png', title: 'PREMIUM QUALITY', desc: 'Trusted global brands' },
-                { icon: '/manus-storage/icon-fast-delivery_e653eca4.png', title: 'FAST DELIVERY', desc: 'Nationwide shipping' },
-                { icon: '/manus-storage/icon-dedicated-support_41a8de40.png', title: 'DEDICATED SUPPORT', desc: 'Expert assistance' }
+                { icon: '/manus-storage/icon-exclusive-access_2b26e5b5.png', title: 'EXCLUSIVE ACCESS' },
+                { icon: '/manus-storage/icon-premium-quality_5556386c.png', title: 'PREMIUM QUALITY' },
+                { icon: '/manus-storage/icon-fast-delivery_e653eca4.png', title: 'FAST DELIVERY' },
+                { icon: '/manus-storage/icon-dedicated-support_41a8de40.png', title: 'DEDICATED SUPPORT' }
               ].map((item, idx) => {
                 return (
                   <div key={idx} style={{
-                    background: '#F5F5F5',
-                    border: '1px solid #E0E0E0',
-                    borderRadius: '8px',
-                    padding: isMobile ? '16px' : '20px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    textAlign: 'center',
                     transition: 'all 200ms'
                   }}>
-                    <img src={item.icon} alt={item.title} style={{ height: isMobile ? '32px' : '40px', width: isMobile ? '32px' : '40px', marginBottom: '12px', objectFit: 'contain' }} />
-                    <p style={{ fontWeight: '700', fontSize: isMobile ? '12px' : '13px', marginBottom: '6px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</p>
-                    <p style={{ fontSize: isMobile ? '12px' : '13px', color: '#999999' }}>{item.desc}</p>
+                    <img src={item.icon} alt={item.title} style={{ height: isMobile ? '32px' : '40px', width: isMobile ? '32px' : '40px', marginBottom: '16px', objectFit: 'contain' }} />
+                    <p style={{ fontWeight: '700', fontSize: isMobile ? '12px' : '13px', color: '#000000', letterSpacing: '0.5px' }}>{item.title}</p>
                   </div>
                 );
               })}
