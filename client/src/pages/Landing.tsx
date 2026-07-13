@@ -433,6 +433,8 @@ export default function Landing() {
               <img 
                 src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
                 alt="Gorilla Gear Nutrition - Premium Supplements" 
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: isMobile ? '100%' : '100%',
                   height: 'auto',
@@ -512,7 +514,13 @@ export default function Landing() {
                   justifyContent: 'center',
                   padding: '12px'
                 }}>
-                  <img src={brand.logo} alt={brand.alt} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                  <img 
+                    src={brand.logo} 
+                    alt={brand.alt} 
+                    loading="lazy"
+                    decoding="async"
+                    style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} 
+                  />
                 </div>
               ))}
             </div>
@@ -561,7 +569,13 @@ export default function Landing() {
                   overflow: 'hidden'
                 }}>
                   {category.image ? (
-                    <img src={category.image} alt={category.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img 
+                      src={category.image} 
+                      alt={category.name} 
+                      loading="lazy"
+                      decoding="async"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                    />
                   ) : (
                     <span>{category.name}</span>
                   )}
@@ -675,7 +689,7 @@ export default function Landing() {
           background: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('/manus-storage/1146915-1920x1200-desktop-hd-bodybuilding-wallpaper-photo_6412886f.jpg')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
+          backgroundAttachment: isMobile ? 'scroll' : 'fixed',
           color: '#FFFFFF',
           position: 'relative'
         }}>
