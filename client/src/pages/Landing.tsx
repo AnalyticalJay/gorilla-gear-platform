@@ -432,10 +432,18 @@ export default function Landing() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#CCCCCC',
-                fontSize: '14px'
+                overflow: 'hidden'
               }}>
-                Premium Athlete Image
+                <img 
+                  src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
+                  alt="Gorilla Gear Nutrition - Premium Supplements" 
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: '8px'
+                  }}
+                />
               </div>
             )}
           </div>
