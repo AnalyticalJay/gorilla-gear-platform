@@ -532,7 +532,13 @@ export default function Landing() {
               gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : isTablet ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)',
               gap: isMobile ? '12px' : '20px'
             }}>
-              {['ORALS', 'INJECTABLES', 'SARMS', 'PEPTIDES', 'OTHER'].map((category, idx) => (
+              {[
+                { name: 'ORALS', image: '/manus-storage/Orals_d613afe9.jpg' },
+                { name: 'INJECTABLES', image: '/manus-storage/Injectables_92d9e1af.png' },
+                { name: 'SARMS', image: null },
+                { name: 'PEPTIDES', image: null },
+                { name: 'OTHER', image: null }
+              ].map((category, idx) => (
                 <div key={idx} style={{
                   height: isMobile ? '120px' : '150px',
                   background: '#F5F5F5',
@@ -545,9 +551,15 @@ export default function Landing() {
                   fontWeight: '600',
                   color: '#999999',
                   textAlign: 'center',
-                  padding: '12px'
+                  padding: '12px',
+                  position: 'relative',
+                  overflow: 'hidden'
                 }}>
-                  {category}
+                  {category.image ? (
+                    <img src={category.image} alt={category.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <span>{category.name}</span>
+                  )}
                 </div>
               ))}
             </div>
