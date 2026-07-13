@@ -486,12 +486,21 @@ export default function Landing() {
         {/* TRUSTED BRANDS */}
         <section id="brands" style={{
           padding: isMobile ? '40px 16px' : '60px 24px',
-          background: '#F5F5F5',
+          background: '#1a1a1a',
           borderTop: '1px solid #E0E0E0',
           borderBottom: '1px solid #E0E0E0'
         }}>
           <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
-            <h2 style={{ fontSize: isMobile ? '24px' : '28px', fontWeight: '700', textAlign: 'center', marginBottom: isMobile ? '32px' : '48px', color: '#000000' }}>
+            <h2 style={{ 
+              fontSize: isMobile ? '24px' : '28px', 
+              fontWeight: '700', 
+              textAlign: 'center', 
+              marginBottom: isMobile ? '32px' : '48px',
+              background: 'linear-gradient(90deg, #00FF00 0%, #00FF00 50%, #FFFFFF 50%, #FFFFFF 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text'
+            }}>
               TRUSTED PREMIUM BRANDS
             </h2>
             <div style={{
@@ -512,7 +521,8 @@ export default function Landing() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  padding: '12px'
+                  padding: '12px',
+                  filter: 'brightness(1.2)'
                 }}>
                   <img 
                     src={brand.logo} 
