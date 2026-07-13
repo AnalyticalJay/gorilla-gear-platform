@@ -647,14 +647,15 @@ export default function Landing() {
               ].map((item, idx) => (
                 <div key={idx} style={{
                   background: 'rgba(255, 255, 255, 0.05)',
-                  border: '2px solid #00FF00',
+                  border: '2px solid',
+                  borderImage: 'linear-gradient(135deg, #8B1538 0%, #D4A574 100%) 1',
                   borderRadius: '12px',
-                  padding: isMobile ? '32px 20px' : '40px 28px',
+                  padding: isMobile ? '20px 16px' : '28px 20px',
                   textAlign: 'center',
                   position: 'relative',
                   transition: 'all 0.3s ease',
                   transform: 'translateY(0)',
-                  boxShadow: '0 0 20px rgba(0, 255, 0, 0.1)'
+                  boxShadow: '0 0 20px rgba(212, 165, 116, 0.15)'
                 }}>
                   {/* Step Number */}
                   <div style={{
@@ -677,9 +678,9 @@ export default function Landing() {
                     {item.step}
                   </div>
                   
-                  <img src={item.icon} alt={item.title} style={{ height: isMobile ? '52px' : '64px', width: isMobile ? '52px' : '64px', margin: '16px auto 24px', objectFit: 'contain', filter: 'brightness(1.2)' }} />
-                  <h3 style={{ fontWeight: '900', fontSize: isMobile ? '16px' : '18px', marginBottom: '12px', color: '#00FF00', letterSpacing: '1px' }}>{item.title}</h3>
-                  <p style={{ fontSize: isMobile ? '13px' : '14px', color: '#CCCCCC', lineHeight: '1.6' }}>{item.desc}</p>
+                  <img src={item.icon} alt={item.title} style={{ height: isMobile ? '40px' : '52px', width: isMobile ? '40px' : '52px', margin: '12px auto 16px', objectFit: 'contain', filter: 'brightness(1.2)' }} />
+                  <h3 style={{ fontWeight: '900', fontSize: isMobile ? '14px' : '16px', marginBottom: '8px', color: '#D4A574', letterSpacing: '1px' }}>{item.title}</h3>
+                  <p style={{ fontSize: isMobile ? '12px' : '13px', color: '#CCCCCC', lineHeight: '1.5' }}>{item.desc}</p>
                 </div>
               ))}
             </div>
