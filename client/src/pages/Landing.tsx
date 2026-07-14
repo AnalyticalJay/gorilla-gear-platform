@@ -989,12 +989,12 @@ export default function Landing() {
                 borderBottom: '1px solid #E0E0E0'
               }}>
                 <img 
-                  src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
+                  src="/manus-storage/logo-1_a018efa3.png" 
                   alt="Gorilla Gear Nutrition" 
                   loading="lazy"
                   decoding="async"
                   style={{
-                    height: '80px',
+                    height: '100px',
                     width: 'auto',
                     objectFit: 'contain'
                   }}
