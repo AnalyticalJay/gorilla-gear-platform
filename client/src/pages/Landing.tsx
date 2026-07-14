@@ -836,7 +836,7 @@ export default function Landing() {
                     {item.step}
                   </div>
                   
-                  <img src={item.icon} alt={item.title} style={{ height: isMobile ? '40px' : '52px', width: isMobile ? '40px' : '52px', margin: '12px auto 16px', objectFit: 'contain', filter: 'brightness(1.2)' }} />
+                  <img src={item.icon} alt={item.title} style={{ height: isMobile ? '40px' : '52px', width: isMobile ? '40px' : '52px', margin: isMobile ? '32px auto 12px' : '12px auto 16px', objectFit: 'contain', filter: 'brightness(1.2)' }} />
                   <h3 style={{ fontWeight: '900', fontSize: isMobile ? '14px' : '16px', marginBottom: '8px', color: '#D4A574', letterSpacing: '1px' }}>{item.title}</h3>
                   <p style={{ fontSize: isMobile ? '12px' : '13px', color: '#CCCCCC', lineHeight: '1.5' }}>{item.desc}</p>
                 </div>
