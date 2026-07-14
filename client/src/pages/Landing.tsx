@@ -403,7 +403,16 @@ export default function Landing() {
                   textAlign: 'center',
                   letterSpacing: '0.5px',
                   border: 'none',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'linear-gradient(135deg, #DC143C 0%, #FFD700 100%)';
+                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(220, 20, 60, 0.4)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = '#000000';
+                  e.currentTarget.style.boxShadow = 'none';
                 }}>
                   APPLY FOR MEMBERSHIP
                 </a>
@@ -995,7 +1004,7 @@ export default function Landing() {
                   links: ['Products', 'Ambassador', 'Dashboard']
                 }
               ].map((column, idx) => (
-                <div key={idx}>
+                <div key={idx} style={{ textAlign: isMobile ? 'center' : 'left' }}>
                   <h3 style={{ fontSize: '12px', fontWeight: '700', marginBottom: '12px', color: '#000000', letterSpacing: '0.5px' }}>
                     {column.title}
                   </h3>
