@@ -349,7 +349,7 @@ export default function Landing() {
             alignItems: 'center'
           }}>
             {/* Left Content */}
-            <div>
+            <div style={{ textAlign: isMobile ? 'center' : 'left' }}>
               <p style={{
                 color: '#666666',
                 fontWeight: '600',
@@ -362,7 +362,7 @@ export default function Landing() {
               </p>
               <h1 style={{
                 fontSize: isMobile ? '32px' : '48px',
-                fontWeight: '900',
+                fontWeight: isMobile ? '950' : '900',
                 marginBottom: '20px',
                 color: '#000000',
                 lineHeight: '1.2'
@@ -390,7 +390,8 @@ export default function Landing() {
               <div style={{
                 display: 'flex',
                 flexDirection: isMobile ? 'column' : 'row',
-                gap: '16px'
+                gap: '16px',
+                justifyContent: isMobile ? 'center' : 'flex-start'
               }}>
                 <a href="/register" style={{
                   padding: isMobile ? '12px 24px' : '14px 32px',
