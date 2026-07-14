@@ -980,6 +980,28 @@ export default function Landing() {
           borderTop: '1px solid #E0E0E0'
         }}>
           <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+            {/* Logo Section - Mobile Only */}
+            {isMobile && (
+              <div style={{
+                textAlign: 'center',
+                marginBottom: '32px',
+                paddingBottom: '24px',
+                borderBottom: '1px solid #E0E0E0'
+              }}>
+                <img 
+                  src="/manus-storage/GorillaGearNutritionA3DTFPrint(Back)_7a1b4012.jpeg" 
+                  alt="Gorilla Gear Nutrition" 
+                  loading="lazy"
+                  decoding="async"
+                  style={{
+                    height: '80px',
+                    width: 'auto',
+                    objectFit: 'contain'
+                  }}
+                />
+              </div>
+            )}
+            
             <div style={{
               display: 'grid',
               gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, 1fr)',
